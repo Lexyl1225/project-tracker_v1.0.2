@@ -4,219 +4,582 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" type="image/x-icon" href="images/tomshead.ico">
-  <title>Gantt Chart</title>
-  <link rel=stylesheet href=ui-shell.css?v=1 />
+  <title>Timeline Comparison — Project Tracker</title>
+  <link rel="stylesheet" href="ui-shell.css?v=1" />
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #111827;
-      --muted: #94a3b8;
-      --text: #e5e7eb;
-      --accent: #38bdf8;
-      --success: #22c55e;
-      --shadow: 0 8px 24px rgba(0,0,0,0.35);
-      --radius: 14px;
-    }
-
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Segoe UI Emoji", "Segoe UI Symbol";
-      background: radial-gradient(1200px 600px at 20% 0%, #0b122a 0%, var(--bg) 60%, #0a1023 100%);
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-    }
-
-    header {
-      max-width: 1280px;
-      width: 100%;
+    .gc-wrap {
+      max-width: 1440px;
       margin: 0 auto;
-      padding: 40px 24px 24px;
+      padding: 28px 32px 64px;
+      display: grid;
+      gap: 20px;
+    }
+
+    /* ── Hero Header ── */
+    .gc-hero {
+      position: relative;
+      overflow: hidden;
+      padding: 22px 26px;
+      border-radius: var(--pt-radius-lg);
+      background: linear-gradient(135deg, rgba(22, 35, 61, 0.72) 0%, rgba(13, 21, 38, 0.94) 100%);
+      border: 1px solid var(--pt-border);
+      box-shadow: var(--pt-shadow);
       display: flex;
       justify-content: space-between;
-      gap: 16px;
+      align-items: flex-start;
+      gap: 18px;
       flex-wrap: wrap;
-      align-items: center;
     }
-
-    .title-block h1 {
-      margin: 0;
-      font-size: 1.9rem;
-      letter-spacing: 0.2px;
+    .gc-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--pt-accent), var(--pt-indigo), transparent 85%);
     }
-
-    .title-block p {
-      margin: 8px 0 0;
-      color: var(--muted);
-      font-size: 0.95rem;
+    .gc-hero__left {
+      min-width: 0;
+      flex: 1 1 420px;
     }
-
-    main {
-      max-width: 1280px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 0 24px 60px;
-      flex: 1;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-weight: 600;
-      cursor: pointer;
-      background: #0b1325;
-      color: var(--text);
-      border: 1px solid #1f2937;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
-      text-decoration: none;
+    .gc-eyebrow {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 0.9rem;
+      gap: 7px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--pt-accent);
+      margin-bottom: 6px;
     }
-
-    .btn:hover { opacity: 0.9; }
-    .btn:active { transform: translateY(1px); }
-
-    .panel {
-      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01)), var(--card);
-      border: 1px solid #1f2937;
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 24px;
-      margin-bottom: 24px;
+    .gc-status-pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(34, 197, 94, 0.14);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.32);
     }
-
-    .panel h2 {
-      margin: 0 0 6px;
-      font-size: 1.25rem;
+    .gc-status-pill.is-active {
+      background: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
+      border-color: rgba(56, 189, 248, 0.34);
     }
-
-    .panel p {
+    .gc-hero h1 {
       margin: 0;
-      color: var(--muted);
-      font-size: 0.95rem;
+      font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--pt-text);
+      line-height: 1.2;
+      overflow-wrap: anywhere;
     }
-
-    /* ---- Gantt Chart ---- */
-    .gantt-section {
-      margin-top: 24px;
+    .gc-hero p {
+      margin: 6px 0 0;
+      font-size: 0.88rem;
+      color: var(--pt-muted);
+      line-height: 1.5;
     }
-
-    .gantt-section-header {
+    .gc-hero__actions {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 12px 16px;
+      flex-wrap: wrap;
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 16px;
       border-radius: 10px;
-      background: rgba(56, 189, 248, 0.08);
-      border: 1px solid rgba(56, 189, 248, 0.2);
-      margin-bottom: 2px;
+      border: 1px solid var(--pt-border-strong);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--pt-text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    .btn:hover:not(:disabled) {
+      border-color: var(--pt-border-accent);
+      background: var(--pt-surface-2);
+      transform: translateY(-1px);
+    }
+    .btn:active { transform: translateY(0); }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--pt-accent-strong), var(--pt-accent));
+      color: #041e2e;
+      border-color: transparent;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.25);
+    }
+    .btn.primary:hover:not(:disabled) {
+      box-shadow: 0 10px 24px rgba(56, 189, 248, 0.36);
+    }
+    .btn.sm {
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    /* ── Control Bar ── */
+    .gc-controls {
+      padding: 16px 20px;
+      border-radius: var(--pt-radius);
+      background: rgba(13, 21, 38, 0.86);
+      border: 1px solid var(--pt-border);
+      box-shadow: var(--pt-shadow-sm);
+      display: grid;
+      gap: 14px;
+    }
+    .gc-controls__row {
+      display: grid;
+      grid-template-columns: minmax(240px, 1.35fr) minmax(220px, 1.1fr) minmax(170px, 0.75fr) auto;
+      gap: 12px;
+      align-items: end;
+    }
+    @media (max-width: 1120px) {
+      .gc-controls__row { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      .gc-controls__row { grid-template-columns: 1fr; }
+    }
+    .gc-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+    .gc-field label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--pt-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .gc-field .select {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 0.86rem;
+    }
+
+    .gc-controls__bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px solid var(--pt-border);
+    }
+
+    /* Segmented View Switcher */
+    .seg-control {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px;
+      border-radius: 11px;
+      background: rgba(8, 13, 25, 0.82);
+      border: 1px solid var(--pt-border);
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+    .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--pt-muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn:hover { color: var(--pt-text); }
+    .seg-btn.is-active {
+      background: rgba(56, 189, 248, 0.16);
+      color: #e0f2fe;
+      border-color: rgba(56, 189, 248, 0.34);
+    }
+    .seg-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .gc-inline-tools {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .gc-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--pt-text-secondary);
       cursor: pointer;
       user-select: none;
     }
-
-    .gantt-section-header:hover {
-      background: rgba(56, 189, 248, 0.12);
+    .gc-toggle input {
+      accent-color: var(--pt-accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
     }
 
-    .gantt-section-header .arrow {
-      font-size: 0.75rem;
-      transition: transform 0.2s;
-      color: var(--accent);
+    /* ── KPI Summary Strip ── */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
     }
+    @media (max-width: 1120px) { .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 580px) { .kpi-strip { grid-template-columns: 1fr; } }
 
-    .gantt-section-header.collapsed .arrow {
-      transform: rotate(-90deg);
-    }
-
-    .gantt-section-title {
-      font-weight: 700;
-      font-size: 1rem;
-      color: var(--accent);
-    }
-
-    .gantt-section-count {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .gantt-items {
+    .kpi-tile {
+      padding: 16px 18px;
+      border-radius: var(--pt-radius);
+      background: linear-gradient(180deg, rgba(22, 35, 61, 0.56), rgba(13, 21, 38, 0.92));
+      border: 1px solid var(--pt-border);
+      box-shadow: var(--pt-shadow-sm);
+      display: grid;
+      gap: 4px;
+      position: relative;
       overflow: hidden;
-      transition: max-height 0.3s ease;
+    }
+    .kpi-tile::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2.5px;
+      background: var(--tile-accent, var(--pt-accent));
+      opacity: 0.8;
+    }
+    .kpi-tile__label {
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--pt-muted);
+    }
+    .kpi-tile__value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--pt-text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .kpi-tile__sub {
+      font-size: 0.78rem;
+      color: var(--pt-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-tile__value.is-ahead { color: #4ade80; }
+    .kpi-tile__value.is-delayed { color: #fb7185; }
+    .kpi-tile__value.is-ontime { color: #38bdf8; }
+
+    /* ── Baseline Notice Banner ── */
+    .baseline-notice {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 13px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 158, 11, 0.34);
+      background: rgba(245, 158, 11, 0.08);
+      color: #fde68a;
+      font-size: 0.85rem;
+    }
+    .baseline-notice[hidden] { display: none; }
+    .baseline-notice strong { color: #fef3c7; }
+
+    /* ── Chart Panels ── */
+    .panel {
+      border-radius: var(--pt-radius);
+      padding: 20px 22px;
+      display: grid;
+      gap: 16px;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--pt-border);
+    }
+    .panel-head h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .panel-head p {
+      margin: 3px 0 0;
+      font-size: 0.82rem;
+      color: var(--pt-muted);
     }
 
-    .gantt-items.collapsed {
-      max-height: 0 !important;
+    /* Key Visual Legend (Proposed vs Actual) */
+    .compare-legend {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--pt-text-secondary);
+    }
+    .compare-legend__item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+    }
+    .swatch-proposed {
+      width: 24px;
+      height: 10px;
+      border-radius: 3px;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(148, 163, 184, 0.32),
+        rgba(148, 163, 184, 0.32) 4px,
+        rgba(148, 163, 184, 0.12) 4px,
+        rgba(148, 163, 184, 0.12) 8px
+      );
+      border: 1.5px solid #94a3b8;
+    }
+    .swatch-actual {
+      width: 24px;
+      height: 10px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
     }
 
-    /* ---- Timeline header ---- */
+    /* ── Split View Grid ── */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 1180px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+    .split-pane {
+      min-width: 0;
+      padding: 18px 20px;
+      border-radius: var(--pt-radius);
+      background: linear-gradient(180deg, rgba(22, 35, 61, 0.52), rgba(13, 21, 38, 0.92));
+      border: 1px solid var(--pt-border);
+      box-shadow: var(--pt-shadow-sm);
+      display: grid;
+      gap: 14px;
+    }
+    .split-pane__badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .split-pane__badge.is-proposed {
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+    }
+    .split-pane__badge.is-actual {
+      background: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.34);
+    }
+
+    /* ── Gantt Chart Canvas ── */
     .gantt-timeline-wrapper {
       overflow-x: auto;
-      margin-top: 20px;
+      padding-bottom: 6px;
     }
-
     .gantt-table {
-      min-width: 900px;
+      min-width: 860px;
       width: 100%;
     }
-
+    .split-pane .gantt-table {
+      min-width: 620px;
+    }
     .gantt-timeline-header {
       display: grid;
-      grid-template-columns: 260px 1fr;
-      border-bottom: 1px solid #1f2937;
-      padding-bottom: 8px;
+      grid-template-columns: 270px 1fr 112px;
+      align-items: center;
+      border-bottom: 1px solid var(--pt-border-strong);
+      padding: 8px 0;
       margin-bottom: 8px;
       position: sticky;
       top: 0;
       z-index: 10;
+      background: rgba(13, 21, 38, 0.96);
     }
-
-    .gantt-timeline-header .label-col {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--muted);
+    .gantt-table.is-single .gantt-timeline-header {
+      grid-template-columns: 240px 1fr;
+    }
+    .gantt-timeline-header .label-col,
+    .gantt-timeline-header .var-col {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--pt-muted);
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 0 16px;
+      letter-spacing: 0.06em;
+      padding: 0 12px;
     }
+    .gantt-timeline-header .var-col { text-align: right; }
 
     .gantt-months {
       display: flex;
       position: relative;
     }
-
     .gantt-month {
-      font-size: 0.72rem;
-      color: var(--muted);
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: var(--pt-muted);
       text-align: center;
-      border-left: 1px solid rgba(31, 41, 55, 0.5);
-      padding: 0 4px;
+      border-left: 1px solid rgba(148, 163, 184, 0.16);
+      padding: 2px 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Section Accordion */
+    .gantt-section { margin-top: 12px; }
+    .gantt-section:first-of-type { margin-top: 4px; }
+
+    .gantt-section-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(17, 27, 48, 0.82);
+      border: 1px solid var(--pt-border);
+      margin-bottom: 4px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .gantt-section-header:hover {
+      background: rgba(28, 44, 76, 0.65);
+      border-color: var(--pt-border-accent);
+    }
+    .gantt-section-header .arrow {
+      font-size: 0.7rem;
+      color: var(--pt-accent);
+      transition: transform 0.2s ease;
+    }
+    .gantt-section-header.collapsed .arrow { transform: rotate(-90deg); }
+    .gantt-section-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .gantt-section-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--pt-text);
+    }
+    .gantt-section-count {
+      font-size: 0.76rem;
+      color: var(--pt-muted);
+    }
+    .gantt-section-summary {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--pt-text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .gantt-items.collapsed { display: none; }
+
+    /* Gantt Rows */
+    .gantt-row {
+      display: grid;
+      grid-template-columns: 270px 1fr 112px;
+      align-items: center;
+      min-height: 46px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+      transition: background 0.12s ease;
+    }
+    .gantt-table.is-single .gantt-row {
+      grid-template-columns: 240px 1fr;
+      min-height: 36px;
+    }
+    .gantt-row:hover { background: rgba(56, 189, 248, 0.04); }
+
+    .gantt-row-label {
+      padding: 6px 12px;
+      min-width: 0;
+      display: grid;
+      gap: 2px;
+    }
+    .gantt-row-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--pt-text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
-    /* ---- Gantt row ---- */
-    .gantt-row {
-      display: grid;
-      grid-template-columns: 260px 1fr;
-      align-items: center;
-      min-height: 36px;
-      border-bottom: 1px solid rgba(31, 41, 55, 0.3);
-    }
-
-    .gantt-row:hover {
-      background: rgba(255, 255, 255, 0.02);
-    }
-
-    .gantt-row-label {
-      font-size: 0.82rem;
-      color: var(--text);
-      padding: 6px 16px;
+    .gantt-row-sub {
+      font-size: 0.7rem;
+      color: var(--pt-subtle);
+      font-variant-numeric: tabular-nums;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -224,118 +587,261 @@
 
     .gantt-row-bar-area {
       position: relative;
-      height: 24px;
+      height: 36px;
+      background-image: linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: 10% 100%;
+    }
+    .gantt-table.is-single .gantt-row-bar-area {
+      height: 26px;
     }
 
+    /* Dual Overlay Bars */
     .gantt-bar {
       position: absolute;
-      height: 18px;
-      top: 3px;
       border-radius: 4px;
       min-width: 6px;
-      transition: opacity 0.15s;
+      transition: opacity 0.15s ease, filter 0.15s ease;
+    }
+    .gantt-bar:hover { filter: brightness(1.12); z-index: 40; }
+
+    .gantt-bar--proposed {
+      top: 4px;
+      height: 11px;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(148, 163, 184, 0.34),
+        rgba(148, 163, 184, 0.34) 4px,
+        rgba(148, 163, 184, 0.12) 4px,
+        rgba(148, 163, 184, 0.12) 8px
+      );
+      border: 1.5px solid #94a3b8;
+    }
+    .gantt-table.is-single .gantt-bar--proposed {
+      top: 5px;
+      height: 16px;
     }
 
-    .gantt-bar:hover {
-      opacity: 0.85;
+    .gantt-bar--actual {
+      bottom: 4px;
+      height: 13px;
+      box-shadow: 0 2px 8px rgba(2, 6, 23, 0.35);
+    }
+    .gantt-table.is-single .gantt-bar--actual {
+      top: 5px;
+      bottom: auto;
+      height: 16px;
     }
 
     .gantt-bar-tooltip {
       display: none;
       position: absolute;
-      bottom: calc(100% + 6px);
+      bottom: calc(100% + 7px);
       left: 50%;
       transform: translateX(-50%);
-      padding: 6px 10px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 8px;
-      font-size: 0.75rem;
-      color: var(--text);
+      padding: 7px 10px;
+      background: #0b1222;
+      border: 1px solid var(--pt-border-strong);
+      border-radius: 9px;
+      font-size: 0.72rem;
+      line-height: 1.45;
+      color: var(--pt-text);
       white-space: nowrap;
-      z-index: 100;
+      z-index: 120;
       pointer-events: none;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      box-shadow: var(--pt-shadow-lg);
     }
+    .gantt-bar:hover .gantt-bar-tooltip { display: block; }
 
-    .gantt-bar:hover .gantt-bar-tooltip {
-      display: block;
+    /* Variance Pills */
+    .gantt-row-var {
+      padding: 0 10px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .var-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .var-pill.is-ahead {
+      background: rgba(34, 197, 94, 0.12);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.28);
+    }
+    .var-pill.is-ontime {
+      background: rgba(56, 189, 248, 0.12);
+      color: #38bdf8;
+      border-color: rgba(56, 189, 248, 0.28);
+    }
+    .var-pill.is-delayed {
+      background: rgba(244, 63, 94, 0.14);
+      color: #fb7185;
+      border-color: rgba(244, 63, 94, 0.32);
+    }
+    .var-pill.is-neutral {
+      background: rgba(148, 163, 184, 0.12);
+      color: #94a3b8;
+      border-color: rgba(148, 163, 184, 0.24);
     }
 
     /* Section colors */
     .bar-electrical    { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
     .bar-architectural { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
     .bar-mechanical    { background: linear-gradient(90deg, #22c55e, #4ade80); }
-    .bar-plumbing      { background: linear-gradient(90deg, #38bdf8, #7dd3fc); }
+    .bar-plumbing      { background: linear-gradient(90deg, #0284c7, #38bdf8); }
     .bar-electronics   { background: linear-gradient(90deg, #f43f5e, #fb7185); }
     .bar-general       { background: linear-gradient(90deg, #f97316, #fb923c); }
     .bar-others        { background: linear-gradient(90deg, #0d9488, #2dd4bf); }
 
-    /* ---- Legend ---- */
+    /* Discipline Legend */
     .gantt-legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 16px;
-      margin-top: 16px;
-      padding-top: 16px;
-      border-top: 1px solid #1f2937;
+      gap: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--pt-border);
     }
-
     .legend-item {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
-      font-size: 0.82rem;
-      color: var(--muted);
+      gap: 7px;
+      font-size: 0.78rem;
+      color: var(--pt-muted);
+      font-weight: 500;
     }
-
     .legend-swatch {
-      width: 20px;
-      height: 10px;
+      width: 16px;
+      height: 9px;
       border-radius: 3px;
     }
 
-    /* ---- Loading / Empty ---- */
-    .loading, .empty-msg {
-      text-align: center;
-      padding: 40px 24px;
-      color: var(--muted);
-      font-size: 0.95rem;
+    /* ── Variance Breakdown Table ── */
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .filter-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .filter-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--pt-border);
+      background: rgba(8, 13, 25, 0.72);
+      color: var(--pt-muted);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .filter-chip:hover { color: var(--pt-text); border-color: var(--pt-border-strong); }
+    .filter-chip.is-active {
+      background: rgba(56, 189, 248, 0.16);
+      color: #e0f2fe;
+      border-color: rgba(56, 189, 248, 0.36);
     }
 
-    .loading::after {
-      content: '';
-      display: inline-block;
-      width: 18px;
-      height: 18px;
-      border: 2px solid var(--muted);
-      border-top-color: transparent;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin-left: 8px;
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--pt-border);
+    }
+    table.cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.83rem;
+      min-width: 820px;
+    }
+    .cmp-table th {
+      background: rgba(9, 14, 26, 0.92);
+      color: var(--pt-muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--pt-border-strong);
+      white-space: nowrap;
+    }
+    .cmp-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+      color: var(--pt-text-secondary);
       vertical-align: middle;
+      font-variant-numeric: tabular-nums;
+    }
+    .cmp-table tr:last-child td { border-bottom: none; }
+    .cmp-table tbody tr:hover td { background: rgba(56, 189, 248, 0.04); }
+    .cmp-table .num { text-align: right; }
+    .cmp-table .muted { color: var(--pt-subtle); }
+    .cmp-table .item-name { font-weight: 600; color: var(--pt-text); }
+    .cmp-table .disc-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--pt-text-secondary);
+    }
+    .mini-bar {
+      display: inline-block;
+      width: 56px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      overflow: hidden;
+      vertical-align: middle;
+      margin-right: 7px;
+    }
+    .mini-bar span {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--pt-accent);
+    }
+    .mini-bar.done span { background: var(--pt-success); }
+
+    /* Empty / Loading */
+    .empty-msg {
+      text-align: center;
+      padding: 44px 24px;
+      color: var(--pt-muted);
+      font-size: 0.92rem;
+    }
+    .empty-msg h3 { margin: 0 0 8px; color: var(--pt-text); font-size: 1.05rem; }
+    .empty-msg p { margin: 0 auto 16px; max-width: 460px; line-height: 1.55; }
+
+    @media (max-width: 768px) {
+      .gc-wrap { padding: 18px 16px 48px; }
+      .gc-hero { padding: 18px; }
     }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    /* ---- Print ---- */
-    .btn-print {
-      background: rgba(56, 189, 248, 0.1);
-      border-color: rgba(56, 189, 248, 0.3);
-      color: var(--accent);
-    }
-
-    /* ---- Print-only report (summary + sub-item details) ---- */
+    /* ── Print / PDF Comparison Report ── */
     .print-only { display: none; }
 
     @media print {
-      /* Real margins on every page (body padding only applied to the first one) + page numbers */
       @page {
         size: A4 landscape;
         margin: 12mm 12mm 14mm;
-        @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 8pt; color: #64748b; }
+        @bottom-right {
+          content: "Page " counter(page) " of " counter(pages);
+          font-size: 8pt;
+          color: #64748b;
+        }
       }
       body {
         background: #fff !important;
@@ -344,117 +850,250 @@
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-      #agyRbacTopbar, #agyChangePwdModal, #agyToastContainer, .no-print, .btn, header .btn {
+      .no-print, .gc-controls, .gc-hero__actions, .baseline-notice, .filter-chips, .btn {
         display: none !important;
-        visibility: hidden !important;
-        height: 0 !important;
-        overflow: hidden !important;
       }
-      header {
-        max-width: 100% !important;
-        padding: 0 0 12px 0 !important;
-        margin: 0 0 14px 0 !important;
-        border-bottom: 2px solid #0f172a !important;
+      .gc-wrap { max-width: 100%; padding: 0; gap: 14px; }
+      .gc-hero, .kpi-tile, .panel, .split-pane {
+        background: #fff !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
       }
-      .title-block h1 { color: #0f172a !important; font-size: 1.45rem !important; }
-      .title-block p { color: #475569 !important; font-size: 0.85rem !important; margin-top: 4px !important; }
-      main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
-      .panel { border: 1px solid #cbd5e1 !important; border-radius: 10px !important; box-shadow: none !important; background: #fff !important; padding: 14px 16px !important; margin: 0 !important; }
-      .gantt-timeline-wrapper { overflow: visible !important; margin-top: 8px !important; }
-      .gantt-table { min-width: 0 !important; width: 100% !important; }
-      .gantt-section { margin-top: 14px !important; break-inside: avoid; }
-      .gantt-section-header { background: #f1f5f9 !important; border: 1px solid #cbd5e1 !important; padding: 8px 12px !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-      .gantt-section-header .arrow { color: #1e40af !important; }
-      .gantt-section-title { color: #1e3a8a !important; font-size: 0.92rem !important; }
-      .gantt-section-count { color: #475569 !important; font-weight: 600 !important; }
-      .gantt-items.collapsed { max-height: none !important; }
-      .gantt-row { min-height: 30px !important; border-bottom: 1px solid #e2e8f0 !important; }
-      .gantt-row-label { color: #0f172a !important; font-weight: 500 !important; }
-      .gantt-month { color: #334155 !important; font-weight: 600 !important; border-left: 1px solid #cbd5e1 !important; }
-      .gantt-timeline-header { position: static !important; border-bottom: 2px solid #cbd5e1 !important; background: #f8fafc !important; padding: 6px 0 !important; }
-      .gantt-timeline-header .label-col { color: #334155 !important; font-weight: 700 !important; }
-      .gantt-bar, .legend-swatch { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12) !important; }
+      .gc-hero h1, .kpi-tile__value, .panel-head h2, .gantt-section-title, .gantt-row-title, .cmp-table .item-name {
+        color: #0f172a !important;
+      }
+      .gc-hero p, .kpi-tile__label, .kpi-tile__sub, .panel-head p, .gantt-month, .cmp-table th {
+        color: #475569 !important;
+      }
+      .gantt-timeline-wrapper, .table-wrap { overflow: visible !important; }
+      .gantt-table, .split-pane .gantt-table, table.cmp-table { min-width: 0 !important; width: 100% !important; }
+      .gantt-timeline-header { position: static !important; background: #f8fafc !important; border-bottom: 2px solid #cbd5e1 !important; }
+      .gantt-section-header { background: #f1f5f9 !important; border-color: #cbd5e1 !important; break-after: avoid; }
+      .gantt-items.collapsed { display: block !important; }
+      .gantt-row, .cmp-table tr { break-inside: avoid; border-bottom-color: #e2e8f0 !important; }
       .gantt-bar-tooltip { display: none !important; }
-      .gantt-legend { border-top: 1px solid #cbd5e1 !important; padding-top: 12px !important; margin-top: 14px !important; }
-      .gantt-legend .legend-item { color: #1e293b !important; font-weight: 600 !important; }
-
-      /* Keep rows whole and headings with their content; long sections may continue on the next page */
-      .gantt-section { break-inside: auto !important; page-break-inside: auto !important; }
-      .gantt-row, .gantt-timeline-header, .gantt-legend { break-inside: avoid; page-break-inside: avoid; }
-      .gantt-section-header { break-after: avoid; page-break-after: avoid; }
-      header { break-after: avoid; }
-
+      .gantt-bar--proposed { background: #e2e8f0 !important; border-color: #64748b !important; }
+      .cmp-table th { background: #f1f5f9 !important; border-bottom: 2px solid #cbd5e1 !important; }
+      .cmp-table td { color: #0f172a !important; border-bottom: 1px solid #e2e8f0 !important; }
       .print-only { display: block !important; }
-
-      /* Summary strip */
-      .pr-summary { margin: 0 0 12px; break-inside: avoid; }
-      .pr-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-      .pr-kpi { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; background: #f8fafc; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .pr-kpi .k { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.06em; color: #475569; font-weight: 700; }
-      .pr-kpi .v { font-size: 1.05rem; font-weight: 800; color: #0f172a; margin-top: 2px; }
-      .pr-kpi .s { font-size: 0.66rem; color: #64748b; margin-top: 1px; }
-      .pr-basis { font-size: 0.68rem; color: #475569; margin: 6px 0 0; }
-
-      /* Sub-item details */
-      .pr-details { margin-top: 22px; }
-      .pr-details h2 { font-size: 1.05rem; color: #0f172a; margin: 0 0 2px; break-after: avoid; }
-      .pr-details .pr-sub { break-after: avoid; }
-      .pr-details .pr-sub { font-size: 0.72rem; color: #475569; margin: 0 0 10px; }
-      .pr-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 0.72rem; color: #0f172a; }
-      .pr-table thead { display: table-header-group; }
-      .pr-table th {
-        text-align: left; padding: 6px 6px; background: #f1f5f9; color: #334155;
-        font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.04em;
-        border-bottom: 2px solid #cbd5e1; -webkit-print-color-adjust: exact; print-color-adjust: exact;
-      }
-      .pr-table td { padding: 5px 6px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
-      .pr-table tr { break-inside: avoid; page-break-inside: avoid; }
-      .pr-table .num { text-align: right; font-variant-numeric: tabular-nums; }
-      .pr-table .muted { color: #94a3b8; }
-      .pr-section-row td { padding: 10px 0 4px; border-bottom: none; break-after: avoid; }
-      .pr-section-head {
-        display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px;
-        padding: 6px 10px; border-radius: 6px; background: #eef2ff; border: 1px solid #c7d2fe;
-        font-size: 0.72rem; color: #334155; -webkit-print-color-adjust: exact; print-color-adjust: exact;
-      }
-      .pr-section-head strong { font-size: 0.82rem; color: #1e3a8a; }
-      .pr-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; margin-right: 6px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .pr-bar { display: inline-block; width: 60%; height: 7px; border-radius: 4px; background: #e2e8f0; overflow: hidden; vertical-align: middle; margin-right: 6px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .pr-bar span { display: block; height: 100%; background: #0284c7; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .pr-bar.done span { background: #16a34a; }
-      .pr-status { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 0.62rem; font-weight: 700; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .pr-status.done { background: #dcfce7; color: #166534; }
-      .pr-status.wip { background: #e0f2fe; color: #075985; }
-      .pr-status.none { background: #f1f5f9; color: #475569; }
-      .pr-total td { font-weight: 800; border-top: 2px solid #0f172a; border-bottom: none; background: #f8fafc; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .pr-notes { font-size: 0.66rem; color: #475569; margin-top: 8px; line-height: 1.5; break-inside: avoid; }
-      .pr-footer { text-align: center; font-size: 0.66rem; color: #64748b; margin-top: 12px; padding-top: 6px; border-top: 1px solid #cbd5e1; }
+      .pr-footer { text-align: center; font-size: 0.7rem; color: #64748b; border-top: 1px solid #cbd5e1; padding-top: 8px; margin-top: 8px; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="title-block">
-      <h1 id="chartTitle">Gantt Chart</h1>
-      <p id="chartSubtitle">Loading project data…</p>
-    </div>
-    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-      <button class="btn btn-print" id="printBtn" type="button">Print Chart</button>
-      <button class="btn" id="backButton" type="button">Back to Completed Projects</button>
-    </div>
-  </header>
+  <div class="gc-wrap">
+    <!-- Hero Header -->
+    <header class="gc-hero">
+      <div class="gc-hero__left">
+        <div class="gc-eyebrow">
+          <span>Schedule Comparison</span>
+          <span class="gc-status-pill" id="projectStatusBadge">Completed</span>
+        </div>
+        <h1 id="chartTitle">Proposed vs. Actual Gantt Comparison</h1>
+        <p id="chartSubtitle">Compare planned baseline schedules against actual site completion timelines across every discipline.</p>
+      </div>
+      <div class="gc-hero__actions no-print">
+        <a class="btn" id="openStudioBtn" href="gantt_chart_creator.html">
+          <svg viewBox="0 0 24 24"><path d="M3 5v14"/><rect x="6" y="6" width="8" height="3.5" rx="1"/><rect x="10" y="11" width="10" height="3.5" rx="1"/><rect x="7" y="16" width="7" height="3.5" rx="1"/></svg>
+          <span>Gantt Studio</span>
+        </a>
+        <button class="btn primary" id="printBtn" type="button">
+          <svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span>Print Comparison</span>
+        </button>
+        <button class="btn" id="backButton" type="button">&larr; Completed Projects</button>
+      </div>
+    </header>
 
-  <main>
-    <section class="print-only pr-summary" id="printSummary" aria-hidden="true"></section>
-    <div class="panel">
-      <div class="loading" id="loadingState">Loading Gantt Chart data</div>
-      <div id="ganttContainer" hidden></div>
-      <p class="empty-msg" id="emptyState" hidden>No timeline data available for this project.</p>
+    <!-- Comparison Selector & View Controls -->
+    <section class="gc-controls no-print" aria-label="Comparison controls">
+      <div class="gc-controls__row">
+        <div class="gc-field">
+          <label for="projectSelect">
+            <span>Completed Project</span>
+            <span id="projectCountMeta" style="color:var(--pt-accent);font-weight:600;"></span>
+          </label>
+          <select class="select" id="projectSelect" aria-label="Select completed project"></select>
+        </div>
+
+        <div class="gc-field">
+          <label for="scheduleSelect">
+            <span>Proposed Baseline Schedule</span>
+            <span id="scheduleCountMeta" style="color:var(--pt-muted);"></span>
+          </label>
+          <select class="select" id="scheduleSelect" aria-label="Select proposed Gantt schedule"></select>
+        </div>
+
+        <div class="gc-field">
+          <label for="disciplineFilter">Discipline</label>
+          <select class="select" id="disciplineFilter" aria-label="Filter by discipline">
+            <option value="all">All Disciplines</option>
+          </select>
+        </div>
+
+        <div class="gc-inline-tools" style="padding-bottom:2px;">
+          <button class="btn sm" id="expandAllBtn" type="button">Expand All</button>
+          <button class="btn sm" id="collapseAllBtn" type="button">Collapse All</button>
+        </div>
+      </div>
+
+      <div class="gc-controls__bottom">
+        <div class="seg-control" id="viewModeSwitch" role="tablist" aria-label="Comparison view mode">
+          <button type="button" class="seg-btn is-active" data-mode="overlay" role="tab" aria-selected="true">
+            <svg viewBox="0 0 24 24"><rect x="3" y="5" width="14" height="5" rx="1.5"/><rect x="7" y="14" width="14" height="5" rx="1.5"/></svg>
+            <span>Overlay Compare</span>
+          </button>
+          <button type="button" class="seg-btn" data-mode="split" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/></svg>
+            <span>Side-by-Side</span>
+          </button>
+          <button type="button" class="seg-btn" data-mode="proposed" role="tab" aria-selected="false">
+            <span>Proposed Only</span>
+          </button>
+          <button type="button" class="seg-btn" data-mode="actual" role="tab" aria-selected="false">
+            <span>Actual Only</span>
+          </button>
+        </div>
+
+        <div class="gc-inline-tools">
+          <label class="gc-toggle" title="Align both charts on the same start-to-end date range">
+            <input type="checkbox" id="sharedAxisToggle" checked />
+            <span>Shared timeline scale</span>
+          </label>
+          <label class="gc-toggle" title="Include in-progress projects in the project selector">
+            <input type="checkbox" id="includeActiveToggle" />
+            <span>Include active projects</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Baseline Missing Notice -->
+    <div class="baseline-notice" id="noBaselineNotice" hidden>
+      <div>
+        <strong>No Proposed Gantt Schedule saved for this project.</strong>
+        Showing the Actual execution timeline only. Create a baseline in Gantt Studio to enable variance comparison.
+      </div>
+      <a class="btn sm primary" id="createBaselineLink" href="gantt_chart_creator.html">+ Create Proposed Schedule</a>
     </div>
-    <section class="print-only pr-details" id="printDetails" aria-hidden="true"></section>
-  </main>
+
+    <!-- KPI Variance Summary Strip -->
+    <section class="kpi-strip" id="kpiStrip" aria-label="Schedule variance KPIs" hidden>
+      <div class="kpi-tile" style="--tile-accent:#94a3b8;">
+        <span class="kpi-tile__label">Proposed Baseline</span>
+        <span class="kpi-tile__value" id="kpiProposedDuration">—</span>
+        <span class="kpi-tile__sub" id="kpiProposedDates">No baseline selected</span>
+      </div>
+      <div class="kpi-tile" style="--tile-accent:var(--pt-accent);">
+        <span class="kpi-tile__label">Actual Execution</span>
+        <span class="kpi-tile__value" id="kpiActualDuration">—</span>
+        <span class="kpi-tile__sub" id="kpiActualDates">—</span>
+      </div>
+      <div class="kpi-tile" style="--tile-accent:var(--pt-indigo);">
+        <span class="kpi-tile__label">Finish Variance</span>
+        <span class="kpi-tile__value" id="kpiVariance">—</span>
+        <span class="kpi-tile__sub" id="kpiVarianceSub">Actual vs. planned completion</span>
+      </div>
+      <div class="kpi-tile" style="--tile-accent:var(--pt-success);">
+        <span class="kpi-tile__label">Schedule Adherence</span>
+        <span class="kpi-tile__value" id="kpiAdherence">—</span>
+        <span class="kpi-tile__sub" id="kpiAdherenceSub">—</span>
+      </div>
+    </section>
+
+    <!-- Main Chart Viewport -->
+    <section id="chartViewport">
+      <div class="panel" id="emptyPanel" hidden>
+        <div class="empty-msg" id="emptyState">
+          <h3>No completed projects available</h3>
+          <p>Once a project reaches completion, you can compare its Proposed Gantt Schedule against its Actual execution timeline here.</p>
+          <a class="btn primary" href="completed_project.html">View Completed Projects</a>
+        </div>
+      </div>
+
+      <!-- Overlay / Single Panel Mode -->
+      <div class="panel" id="singleChartPanel" hidden>
+        <div class="panel-head">
+          <div>
+            <h2 id="singlePanelTitle">Proposed vs. Actual Timeline Overlay</h2>
+            <p id="singlePanelDesc">Each row stacks the planned baseline above the actual site completion bar on a shared calendar axis.</p>
+          </div>
+          <div class="compare-legend" id="overlayLegend">
+            <span class="compare-legend__item"><span class="swatch-proposed"></span> Proposed Baseline</span>
+            <span class="compare-legend__item"><span class="swatch-actual"></span> Actual Execution</span>
+          </div>
+        </div>
+        <div id="ganttContainer"></div>
+      </div>
+
+      <!-- Side-by-Side Split Mode -->
+      <div class="split-grid" id="splitChartPanel" hidden>
+        <article class="split-pane">
+          <div class="panel-head">
+            <div>
+              <h2>
+                <span>Proposed Gantt Chart</span>
+                <span class="split-pane__badge is-proposed">Baseline</span>
+              </h2>
+              <p id="splitProposedMeta">Planned schedule timeline</p>
+            </div>
+          </div>
+          <div id="splitProposedContainer"></div>
+        </article>
+
+        <article class="split-pane">
+          <div class="panel-head">
+            <div>
+              <h2>
+                <span>Actual Gantt Chart</span>
+                <span class="split-pane__badge is-actual">Site Logs</span>
+              </h2>
+              <p id="splitActualMeta">Actual execution timeline</p>
+            </div>
+          </div>
+          <div id="splitActualContainer"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Detailed Sub-item Variance Breakdown Table -->
+    <section class="panel" id="variancePanel" hidden>
+      <div class="table-toolbar">
+        <div>
+          <h2 style="margin:0;font-size:1.05rem;">Sub-item Schedule Comparison Breakdown</h2>
+          <p style="margin:3px 0 0;font-size:0.82rem;color:var(--pt-muted);" id="varianceTableSub">Line-by-line baseline vs. actual schedule variance.</p>
+        </div>
+        <div class="filter-chips no-print" id="varianceFilterChips" role="tablist" aria-label="Filter comparison table">
+          <button type="button" class="filter-chip is-active" data-var-filter="all">All Items</button>
+          <button type="button" class="filter-chip" data-var-filter="delayed">Delayed</button>
+          <button type="button" class="filter-chip" data-var-filter="ontime">On Time / Ahead</button>
+          <button type="button" class="filter-chip" data-var-filter="unmatched">Baseline / Actual Only</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th>Sub-item</th>
+              <th>Discipline</th>
+              <th>Proposed Dates</th>
+              <th class="num">Plan Days</th>
+              <th>Actual Dates</th>
+              <th class="num">Actual Days</th>
+              <th class="num">End Variance</th>
+              <th>Completeness</th>
+            </tr>
+          </thead>
+          <tbody id="varianceTableBody"></tbody>
+        </table>
+      </div>
+      <div class="print-only pr-footer" id="printFooter"></div>
+    </section>
+  </div>
 
   <script src="state.js"></script>
+  <script src="ui-shell.js?v=1"></script>
   <!-- Auth Guard -->
   <script>
     if (!window.ProjectData || !window.ProjectData.isAuthenticated()) {
@@ -465,465 +1104,941 @@
     (function () {
       const {
         loadProjectState,
+        listProjects,
+        isProjectCompleted,
         fmtDate,
         SECTION_DEFS,
+        SECTION_ORDER,
         getEnabledSections,
-        getSectionPercent
+        getSectionPercent,
+        getSectionColor
       } = window.ProjectData;
 
-      const SECTION_COLORS = {
-        electrical:    'bar-electrical',
-        architectural: 'bar-architectural',
-        mechanical:    'bar-mechanical',
-        plumbing:      'bar-plumbing',
-        electronics:   'bar-electronics',
-        general:       'bar-general',
-        others:        'bar-others'
+      const DAY_MS = 86400000;
+      const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      const BUILTIN_COLORS = {
+        electrical:    { cls: 'bar-electrical',    hex: '#fbbf24', label: 'Electrical' },
+        architectural: { cls: 'bar-architectural', hex: '#a78bfa', label: 'Architectural' },
+        mechanical:    { cls: 'bar-mechanical',    hex: '#4ade80', label: 'Mechanical' },
+        plumbing:      { cls: 'bar-plumbing',      hex: '#38bdf8', label: 'Plumbing' },
+        electronics:   { cls: 'bar-electronics',   hex: '#fb7185', label: 'Electronics' },
+        general:       { cls: 'bar-general',       hex: '#fb923c', label: 'General' },
+        others:        { cls: 'bar-others',        hex: '#2dd4bf', label: 'Others' },
       };
 
-      const SECTION_LABELS = {
-        electrical:    'Electrical',
-        architectural: 'Architectural',
-        mechanical:    'Mechanical',
-        plumbing:      'Plumbing',
-        electronics:   'Electronics',
-        general:       'General',
-        others:        'Others'
-      };
+      // App State
+      let appState = null;
+      let allLogs = [];
+      let activeProject = null;
+      let projectSchedules = [];
+      let selectedSchedule = null;
+      let comparisonModel = null;
+
+      let viewMode = 'overlay';         // overlay | split | proposed | actual
+      let sharedAxis = true;
+      let includeActiveProjects = false;
+      let selectedDiscipline = 'all';
+      let varianceFilter = 'all';
 
       const params = new URLSearchParams(window.location.search);
-      const projectId = params.get('id');
+      const urlProjectId = params.get('id') || params.get('project_id') || '';
 
-      if (!projectId) {
-        document.getElementById('loadingState').hidden = true;
-        document.getElementById('emptyState').hidden = false;
-        document.getElementById('emptyState').textContent = 'No project ID specified.';
-        return;
-      }
+      // Helpers
+      const escapeHtml = (str = '') =>
+        String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c));
 
-      document.getElementById('backButton').addEventListener('click', () => {
-        window.location.href = 'completed_project.html';
-      });
+      const norm = (v) => String(v || '').trim().toLowerCase().replace(/\s+section$/, '');
 
-      document.getElementById('printBtn').addEventListener('click', () => {
-        window.print();
-      });
+      const startOfDay = (ts) => {
+        const d = new Date(ts);
+        d.setHours(0, 0, 0, 0);
+        return d.getTime();
+      };
 
-      const apiFetch = async (endpoint) => {
-        const apiKey = window.ProjectData.getApiKey();
-        const token = window.ProjectData.getSessionToken ? window.ProjectData.getSessionToken() : '';
+      const parseLocalDate = (str) => {
+        if (!str) return null;
+        const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(str).trim());
+        if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getTime();
+        const ts = new Date(str).getTime();
+        return Number.isNaN(ts) ? null : startOfDay(ts);
+      };
+
+      const daysInclusive = (startTs, endTs) => {
+        if (startTs == null || endTs == null) return null;
+        return Math.max(1, Math.round((startOfDay(endTs) - startOfDay(startTs)) / DAY_MS) + 1);
+      };
+
+      const diffDays = (actualEnd, proposedEnd) => {
+        if (actualEnd == null || proposedEnd == null) return null;
+        return Math.round((startOfDay(actualEnd) - startOfDay(proposedEnd)) / DAY_MS);
+      };
+
+      const formatShortDate = (ts) => {
+        if (ts == null) return '—';
+        const d = new Date(ts);
+        return `${MONTH_NAMES[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+      };
+
+      const plural = (n, word) => `${n} ${word}${Math.abs(n) === 1 ? '' : 's'}`;
+
+      const getSectionMeta = (key, fallbackTitle) => {
+        if (BUILTIN_COLORS[key]) return BUILTIN_COLORS[key];
+        const def = SECTION_DEFS && SECTION_DEFS[key];
+        const col = getSectionColor ? getSectionColor(key) : { light: '#38bdf8' };
+        return {
+          cls: def && def.custom ? `bar-${key}` : 'bar-plumbing',
+          hex: col.light || col.solid || '#38bdf8',
+          label: (def && def.title) || fallbackTitle || key
+        };
+      };
+
+      const apiGet = async (endpoint) => {
+        const apiKey = window.ProjectData.getApiKey && window.ProjectData.getApiKey();
+        const token = window.ProjectData.getSessionToken && window.ProjectData.getSessionToken();
         const headers = { 'Content-Type': 'application/json' };
         if (apiKey) headers['X-API-Key'] = apiKey;
         if (token) {
           headers['X-Session-Token'] = token;
           headers['Authorization'] = 'Bearer ' + token;
         }
-        const res = await fetch('api/' + endpoint, { headers });
-        if (!res.ok) throw new Error('API error ' + res.status);
+        const res = await fetch('api/' + endpoint, { headers, cache: 'no-store' });
+        if (!res.ok) throw new Error(`API error ${res.status}`);
         return res.json();
       };
 
-      (async function init() {
-        try {
-          // Load project state and update logs in parallel
-          const [state, logsResult] = await Promise.all([
-            loadProjectState(),
-            apiFetch('update_logs')
-          ]);
+      // ──────────────────────────────────────────────────
+      // Build Unified Proposed + Actual Comparison Model
+      // ──────────────────────────────────────────────────
+      function buildComparisonModel(project, logs, proposedSchedule) {
+        const projectLogs = (logs || []).filter((l) => l.project === project.title);
+        const entries = projectLogs
+          .map((l) => ({ ...l, ts: new Date(l.timestamp).getTime() }))
+          .filter((l) => !Number.isNaN(l.ts));
 
-          const project = state.projects[projectId];
-          if (!project) {
-            document.getElementById('loadingState').hidden = true;
-            document.getElementById('emptyState').hidden = false;
-            document.getElementById('emptyState').textContent = 'Project not found.';
-            return;
-          }
-
-          document.getElementById('chartTitle').textContent = project.title + ' — Gantt Chart';
-          document.getElementById('chartSubtitle').textContent =
-            'Full timeline from start to completion across all tracked categories.';
-
-          // Filter logs for this project
-          const logs = (logsResult.data || []).filter(
-            (log) => log.project === project.title
-          );
-
-          // Build timeline data from logs
-          const timelineData = buildTimeline(project, logs);
-
-          if (!timelineData.sections.length) {
-            document.getElementById('loadingState').hidden = true;
-            document.getElementById('emptyState').hidden = false;
-            return;
-          }
-
-          renderGantt(timelineData);
-          renderPrintReport(project, logs, timelineData);
-          document.getElementById('loadingState').hidden = true;
-          document.getElementById('ganttContainer').hidden = false;
-        } catch (err) {
-          console.error('Failed to load Gantt chart:', err);
-          document.getElementById('loadingState').hidden = true;
-          document.getElementById('emptyState').hidden = false;
-          document.getElementById('emptyState').textContent =
-            'Failed to load chart data. Please try again.';
+        // Project-level actual fallback dates
+        let projActualMin = entries.length ? Math.min(...entries.map((e) => e.ts)) : null;
+        let projActualMax = entries.length ? Math.max(...entries.map((e) => e.ts)) : null;
+        const createdTs = project.createdAt ? new Date(project.createdAt).getTime() : null;
+        const updatedTs = project.lastUpdate ? new Date(project.lastUpdate).getTime() : Date.now();
+        if (projActualMin == null) {
+          projActualMin = (!Number.isNaN(createdTs) && createdTs) ? createdTs : (updatedTs - 14 * DAY_MS);
+          projActualMax = Math.max(projActualMin, updatedTs);
         }
-      })();
 
-      function buildTimeline(project, logs) {
-        const enabledKeys = getEnabledSections(project);
-        const sections = [];
-        let globalMin = Infinity;
-        let globalMax = -Infinity;
-
-        // Build a lookup: sectionKey -> itemTitle -> { start, end }
+        // Index actual logs by normalized section name -> item title/id
         const logsBySection = {};
-        logs.forEach((log) => {
-          const ts = new Date(log.timestamp).getTime();
-          if (isNaN(ts)) return;
-          const sKey = (log.section || '').toLowerCase();
-          const itemTitle = log.item || '';
-          if (!sKey) return;
-          if (!logsBySection[sKey]) logsBySection[sKey] = {};
-          if (!logsBySection[sKey][itemTitle]) {
-            logsBySection[sKey][itemTitle] = { start: ts, end: ts };
+        entries.forEach((e) => {
+          const sNorm = norm(e.section);
+          if (!sNorm) return;
+          if (!logsBySection[sNorm]) logsBySection[sNorm] = { _section: { start: e.ts, end: e.ts }, items: {} };
+          logsBySection[sNorm]._section.start = Math.min(logsBySection[sNorm]._section.start, e.ts);
+          logsBySection[sNorm]._section.end = Math.max(logsBySection[sNorm]._section.end, e.ts);
+          const itemKey = norm(e.item);
+          if (!itemKey) return;
+          if (!logsBySection[sNorm].items[itemKey]) {
+            logsBySection[sNorm].items[itemKey] = { start: e.ts, end: e.ts, count: 1 };
           } else {
-            logsBySection[sKey][itemTitle].start = Math.min(logsBySection[sKey][itemTitle].start, ts);
-            logsBySection[sKey][itemTitle].end = Math.max(logsBySection[sKey][itemTitle].end, ts);
+            logsBySection[sNorm].items[itemKey].start = Math.min(logsBySection[sNorm].items[itemKey].start, e.ts);
+            logsBySection[sNorm].items[itemKey].end = Math.max(logsBySection[sNorm].items[itemKey].end, e.ts);
+            logsBySection[sNorm].items[itemKey].count += 1;
           }
         });
 
-        // Derive project-level start/end from all logs
-        let projectStart = null;
-        let projectEnd = null;
-        logs.forEach((log) => {
-          const ts = new Date(log.timestamp).getTime();
-          if (isNaN(ts)) return;
-          if (!projectStart || ts < projectStart) projectStart = ts;
-          if (!projectEnd || ts > projectEnd) projectEnd = ts;
+        // Index proposed items by section_key
+        const proposedItems = (proposedSchedule && Array.isArray(proposedSchedule.items)) ? proposedSchedule.items : [];
+        const proposedBySec = {};
+        proposedItems.forEach((it) => {
+          const sKey = String(it.section_key || '').toLowerCase();
+          if (!proposedBySec[sKey]) proposedBySec[sKey] = [];
+          proposedBySec[sKey].push(it);
         });
 
-        // Fallback: use project lastUpdate if no logs
-        if (!projectStart) {
-          const lu = new Date(project.lastUpdate).getTime();
-          projectStart = lu - 90 * 24 * 3600 * 1000; // 90 days before
-          projectEnd = lu;
-        }
+        // Collect all discipline keys in canonical order
+        const enabledKeys = getEnabledSections(project);
+        const keySet = new Set([...enabledKeys, ...Object.keys(proposedBySec)]);
+        const orderedKeys = [
+          ...SECTION_ORDER.filter((k) => keySet.has(k)),
+          ...Array.from(keySet).filter((k) => !SECTION_ORDER.includes(k))
+        ];
 
-        enabledKeys.forEach((sKey) => {
-          const section = project.sections[sKey];
-          if (!section || !Array.isArray(section.items)) return;
-          const trackedItems = section.items.filter((item) => item.tracked !== false);
-          if (!trackedItems.length) return;
+        let proposedMin = Infinity, proposedMax = -Infinity;
+        let actualMin = Infinity, actualMax = -Infinity;
 
-          const items = trackedItems.map((item) => {
-            // Try to find log-based timeline for this item
-            const sectionLogs = logsBySection[sKey] || {};
-            let timeline = sectionLogs[item.title] || sectionLogs[item.id] || null;
+        let matchedCount = 0;
+        let onTimeCount = 0;
+        let delayedCount = 0;
+        let aheadCount = 0;
+        let totalRows = 0;
 
-            // Also check general section-level logs (no specific item)
-            const sectionGeneral = sectionLogs[''];
+        const sections = [];
 
-            if (!timeline) {
-              // Use section-level log range, or project-level range
-              if (sectionGeneral) {
-                timeline = { start: sectionGeneral.start, end: sectionGeneral.end };
-              } else {
-                timeline = { start: projectStart, end: projectEnd };
-              }
+        orderedKeys.forEach((sKey) => {
+          const projectSec = project.sections && project.sections[sKey];
+          const trackedItems = (projectSec && Array.isArray(projectSec.items))
+            ? projectSec.items.filter((i) => i.tracked !== false)
+            : [];
+          const pItems = [...(proposedBySec[sKey] || [])];
+          if (!trackedItems.length && !pItems.length) return;
+
+          const meta = getSectionMeta(sKey, projectSec && projectSec.title);
+          const secLogBucket = logsBySection[norm(sKey)] || logsBySection[norm(meta.label)] || null;
+          const usedProposedIdx = new Set();
+          const rows = [];
+
+          // 1. Walk actual tracked project items and match to proposed items
+          trackedItems.forEach((item) => {
+            let pMatchIdx = pItems.findIndex((p, idx) => !usedProposedIdx.has(idx) && p.item_key && norm(p.item_key) === norm(item.id));
+            if (pMatchIdx === -1) {
+              pMatchIdx = pItems.findIndex((p, idx) => !usedProposedIdx.has(idx) && norm(p.item_title) === norm(item.title));
+            }
+            const pItem = pMatchIdx !== -1 ? pItems[pMatchIdx] : null;
+            if (pMatchIdx !== -1) usedProposedIdx.add(pMatchIdx);
+
+            const pStart = pItem ? parseLocalDate(pItem.start_date) : null;
+            const pEnd = pItem ? parseLocalDate(pItem.end_date) : null;
+
+            // Actual range from item logs -> section logs -> project range
+            let itemLog = null;
+            if (secLogBucket) {
+              itemLog = secLogBucket.items[norm(item.title)] || secLogBucket.items[norm(item.id)] || null;
+            }
+            const aStart = itemLog ? startOfDay(itemLog.start) : (secLogBucket ? startOfDay(secLogBucket._section.start) : startOfDay(projActualMin));
+            const aEnd = itemLog ? startOfDay(itemLog.end) : (secLogBucket ? startOfDay(secLogBucket._section.end) : startOfDay(projActualMax));
+            const hasDirectLog = Boolean(itemLog);
+
+            if (pStart != null && pEnd != null) {
+              proposedMin = Math.min(proposedMin, pStart);
+              proposedMax = Math.max(proposedMax, pEnd + DAY_MS);
+            }
+            if (aStart != null && aEnd != null) {
+              actualMin = Math.min(actualMin, aStart);
+              actualMax = Math.max(actualMax, aEnd + DAY_MS);
             }
 
-            globalMin = Math.min(globalMin, timeline.start);
-            globalMax = Math.max(globalMax, timeline.end);
+            const variance = (pEnd != null && aEnd != null) ? diffDays(aEnd, pEnd) : null;
+            if (variance !== null) {
+              matchedCount += 1;
+              if (variance > 0) delayedCount += 1;
+              else if (variance < 0) aheadCount += 1;
+              else onTimeCount += 1;
+            }
+            totalRows += 1;
 
-            return {
+            rows.push({
               title: item.title,
-              start: timeline.start,
-              end: timeline.end
-            };
+              sectionKey: sKey,
+              sectionLabel: meta.label,
+              colorClass: meta.cls,
+              colorHex: meta.hex,
+              percent: Math.max(0, Math.min(100, Math.round(Number(item.percent) || 0))),
+              proposedStart: pStart,
+              proposedEnd: pEnd,
+              proposedDays: daysInclusive(pStart, pEnd),
+              actualStart: aStart,
+              actualEnd: aEnd,
+              actualDays: daysInclusive(aStart, aEnd),
+              hasDirectLog,
+              variance,
+              assignedTo: (pItem && pItem.assigned_to) || '',
+              matchType: pItem ? 'matched' : 'actual-only'
+            });
+          });
+
+          // 2. Include any baseline-only proposed items that weren't in current tracked list
+          pItems.forEach((pItem, idx) => {
+            if (usedProposedIdx.has(idx)) return;
+            const pStart = parseLocalDate(pItem.start_date);
+            const pEnd = parseLocalDate(pItem.end_date);
+            if (pStart != null && pEnd != null) {
+              proposedMin = Math.min(proposedMin, pStart);
+              proposedMax = Math.max(proposedMax, pEnd + DAY_MS);
+            }
+            totalRows += 1;
+            rows.push({
+              title: pItem.item_title || pItem.item_key || 'Planned Task',
+              sectionKey: sKey,
+              sectionLabel: meta.label,
+              colorClass: meta.cls,
+              colorHex: meta.hex,
+              percent: Math.max(0, Math.min(100, Math.round(Number(pItem.progress) || 0))),
+              proposedStart: pStart,
+              proposedEnd: pEnd,
+              proposedDays: daysInclusive(pStart, pEnd),
+              actualStart: null,
+              actualEnd: null,
+              actualDays: null,
+              hasDirectLog: false,
+              variance: null,
+              assignedTo: pItem.assigned_to || '',
+              matchType: 'proposed-only'
+            });
           });
 
           sections.push({
             key: sKey,
-            title: SECTION_LABELS[sKey] || section.title || sKey,
-            colorClass: SECTION_COLORS[sKey] || (SECTION_DEFS[sKey] && SECTION_DEFS[sKey].custom ? `bar-${sKey}` : 'bar-electrical'),
-            items
+            title: meta.label,
+            colorClass: meta.cls,
+            colorHex: meta.hex,
+            percent: projectSec ? getSectionPercent(projectSec) : 0,
+            rows
           });
         });
 
-        // Ensure minimum 1-day range
-        if (globalMax - globalMin < 86400000) {
-          globalMax = globalMin + 86400000;
-        }
+        const hasProposed = proposedMin < Infinity && proposedMax > -Infinity;
+        const hasActual = actualMin < Infinity && actualMax > -Infinity;
 
-        return { sections, globalMin, globalMax };
+        if (hasProposed && proposedMax - proposedMin < DAY_MS) proposedMax = proposedMin + DAY_MS;
+        if (hasActual && actualMax - actualMin < DAY_MS) actualMax = actualMin + DAY_MS;
+
+        let sharedMin = Math.min(hasProposed ? proposedMin : Infinity, hasActual ? actualMin : Infinity);
+        let sharedMax = Math.max(hasProposed ? proposedMax : -Infinity, hasActual ? actualMax : -Infinity);
+        if (sharedMin === Infinity) {
+          sharedMin = startOfDay(Date.now());
+          sharedMax = sharedMin + DAY_MS;
+        }
+        if (sharedMax - sharedMin < DAY_MS) sharedMax = sharedMin + DAY_MS;
+
+        // Overall finish variance (actual end minus proposed end)
+        const actualFinishTs = hasActual ? actualMax - DAY_MS : null;
+        const proposedFinishTs = hasProposed ? proposedMax - DAY_MS : null;
+        const overallVariance = (actualFinishTs != null && proposedFinishTs != null)
+          ? diffDays(actualFinishTs, proposedFinishTs)
+          : null;
+
+        return {
+          project,
+          proposedSchedule,
+          sections,
+          hasProposed,
+          hasActual,
+          proposedRange: hasProposed ? { min: proposedMin, max: proposedMax, start: proposedMin, end: proposedMax - DAY_MS, days: daysInclusive(proposedMin, proposedMax - DAY_MS) } : null,
+          actualRange: hasActual ? { min: actualMin, max: actualMax, start: actualMin, end: actualMax - DAY_MS, days: daysInclusive(actualMin, actualMax - DAY_MS) } : null,
+          sharedRange: { min: sharedMin, max: sharedMax },
+          stats: {
+            totalRows,
+            matchedCount,
+            onTimeCount,
+            aheadCount,
+            delayedCount,
+            overallVariance,
+            adherencePct: matchedCount ? Math.round(((onTimeCount + aheadCount) / matchedCount) * 100) : null
+          }
+        };
       }
 
-      function renderGantt(data) {
-        const container = document.getElementById('ganttContainer');
-        const { sections, globalMin, globalMax } = data;
-        const range = globalMax - globalMin;
+      // ──────────────────────────────────────────────────
+      // Timeline Axis Markers (Months or Days for short spans)
+      // ──────────────────────────────────────────────────
+      function buildAxisMarkers(minTs, maxTs) {
+        const spanDays = Math.max(1, (maxTs - minTs) / DAY_MS);
+        const markers = [];
 
-        // Build month markers
-        const months = buildMonthMarkers(globalMin, globalMax);
+        if (spanDays <= 35) {
+          // Day/week ticks for compact timelines
+          const stepDays = spanDays <= 10 ? 1 : spanDays <= 21 ? 2 : 4;
+          let cur = startOfDay(minTs);
+          while (cur < maxTs) {
+            const mStart = Math.max(cur, minTs);
+            const next = cur + stepDays * DAY_MS;
+            const mEnd = Math.min(next, maxTs);
+            const d = new Date(cur);
+            markers.push({
+              start: mStart,
+              end: mEnd,
+              label: `${MONTH_NAMES[d.getMonth()]} ${d.getDate()}`
+            });
+            cur = next;
+          }
+          return markers;
+        }
 
-        let html = '<div class="gantt-timeline-wrapper"><div class="gantt-table">';
+        const start = new Date(minTs);
+        start.setDate(1);
+        start.setHours(0, 0, 0, 0);
+        const end = new Date(maxTs);
 
-        // Timeline header
+        let current = new Date(start);
+        while (current < end) {
+          const mStart = Math.max(current.getTime(), minTs);
+          const nextMonth = new Date(current.getFullYear(), current.getMonth() + 1, 1);
+          const mEnd = Math.min(nextMonth.getTime(), maxTs);
+          if (mEnd > mStart) {
+            markers.push({
+              start: mStart,
+              end: mEnd,
+              label: `${MONTH_NAMES[current.getMonth()]} ${current.getFullYear()}`
+            });
+          }
+          current = nextMonth;
+        }
+        return markers;
+      }
+
+      function renderVariancePill(row) {
+        if (row.matchType === 'proposed-only') {
+          return '<span class="var-pill is-neutral">Baseline Only</span>';
+        }
+        if (row.matchType === 'actual-only' || row.variance === null) {
+          return '<span class="var-pill is-neutral">No Baseline</span>';
+        }
+        if (row.variance === 0) {
+          return '<span class="var-pill is-ontime">On Time</span>';
+        }
+        if (row.variance < 0) {
+          return `<span class="var-pill is-ahead">${row.variance}d Ahead</span>`;
+        }
+        return `<span class="var-pill is-delayed">+${row.variance}d Late</span>`;
+      }
+
+      // ──────────────────────────────────────────────────
+      // Render Gantt Chart Block (mode: 'overlay' | 'proposed' | 'actual')
+      // ──────────────────────────────────────────────────
+      function renderGanttHtml(sections, axisRange, mode, prefix) {
+        const minTs = axisRange.min;
+        const maxTs = axisRange.max;
+        const span = Math.max(DAY_MS, maxTs - minTs);
+        const markers = buildAxisMarkers(minTs, maxTs);
+        const isOverlay = mode === 'overlay';
+
+        const pctPos = (ts) => Math.max(0, Math.min(100, ((ts - minTs) / span) * 100));
+        const pctWidth = (sTs, eTs) => {
+          const endExclusive = eTs + DAY_MS;
+          const w = ((endExclusive - sTs) / span) * 100;
+          return Math.max(1.1, Math.min(100 - pctPos(sTs), w));
+        };
+
+        let html = `<div class="gantt-timeline-wrapper"><div class="gantt-table ${isOverlay ? '' : 'is-single'}">`;
+
+        // Header
         html += '<div class="gantt-timeline-header">';
         html += '<div class="label-col">Sub-item</div>';
         html += '<div class="gantt-months">';
-        months.forEach((m) => {
-          const widthPct = ((m.end - m.start) / range) * 100;
-          html += `<div class="gantt-month" style="width:${widthPct}%">${m.label}</div>`;
+        markers.forEach((m) => {
+          const w = ((m.end - m.start) / span) * 100;
+          html += `<div class="gantt-month" style="width:${w}%">${escapeHtml(m.label)}</div>`;
         });
-        html += '</div></div>';
+        html += '</div>';
+        if (isOverlay) html += '<div class="var-col">Variance</div>';
+        html += '</div>';
 
         // Sections
-        sections.forEach((section, idx) => {
-          const sectionId = 'gantt-section-' + idx;
+        let renderedRows = 0;
+        sections.forEach((sec, idx) => {
+          const visibleRows = sec.rows.filter((r) => {
+            if (mode === 'proposed') return r.proposedStart != null && r.proposedEnd != null;
+            if (mode === 'actual') return r.actualStart != null && r.actualEnd != null;
+            return true;
+          });
+          if (!visibleRows.length) return;
+
+          const secId = `${prefix}-sec-${idx}`;
+          const secDelayed = visibleRows.filter((r) => r.variance !== null && r.variance > 0).length;
           html += '<div class="gantt-section">';
-          html += `<div class="gantt-section-header" data-target="${sectionId}">`;
+          html += `<div class="gantt-section-header" data-target="${secId}">`;
           html += '<span class="arrow">&#9660;</span>';
-          html += `<span class="gantt-section-title">${escapeHtml(section.title)}</span>`;
-          html += `<span class="gantt-section-count">${section.items.length} items</span>`;
+          html += `<span class="gantt-section-dot" style="background:${sec.colorHex};"></span>`;
+          html += `<span class="gantt-section-title">${escapeHtml(sec.title)}</span>`;
+          html += `<span class="gantt-section-count">${plural(visibleRows.length, 'item')}</span>`;
+          html += `<span class="gantt-section-summary">${sec.percent}% complete${isOverlay && secDelayed ? ` · <span style="color:#fb7185;">${secDelayed} delayed</span>` : ''}</span>`;
           html += '</div>';
 
-          html += `<div class="gantt-items" id="${sectionId}">`;
-          section.items.forEach((item) => {
-            const leftPct = ((item.start - globalMin) / range) * 100;
-            const widthPct = Math.max(0.5, ((item.end - item.start) / range) * 100);
-            const startStr = formatShortDate(new Date(item.start));
-            const endStr = formatShortDate(new Date(item.end));
+          html += `<div class="gantt-items" id="${secId}">`;
+          visibleRows.forEach((row) => {
+            renderedRows += 1;
+            const pStr = row.proposedStart != null ? `${formatShortDate(row.proposedStart)} → ${formatShortDate(row.proposedEnd)} (${plural(row.proposedDays, 'day')})` : 'No baseline';
+            const aStr = row.actualStart != null ? `${formatShortDate(row.actualStart)} → ${formatShortDate(row.actualEnd)} (${plural(row.actualDays, 'day')})` : 'No actual logs';
+            const subLine = mode === 'proposed' ? pStr : mode === 'actual' ? aStr : `Plan: ${row.proposedDays ? row.proposedDays + 'd' : '—'} · Actual: ${row.actualDays ? row.actualDays + 'd' : '—'}`;
 
             html += '<div class="gantt-row">';
-            html += `<div class="gantt-row-label" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</div>`;
+            html += `<div class="gantt-row-label">
+              <span class="gantt-row-title" title="${escapeHtml(row.title)}">${escapeHtml(row.title)}</span>
+              <span class="gantt-row-sub" title="${escapeHtml(subLine)}">${escapeHtml(subLine)}</span>
+            </div>`;
             html += '<div class="gantt-row-bar-area">';
-            html += `<div class="gantt-bar ${section.colorClass}" style="left:${leftPct}%;width:${widthPct}%">`;
-            html += `<div class="gantt-bar-tooltip">${escapeHtml(item.title)}<br>${startStr} → ${endStr}</div>`;
-            html += '</div></div></div>';
+
+            if ((mode === 'overlay' || mode === 'proposed') && row.proposedStart != null && row.proposedEnd != null) {
+              const left = pctPos(row.proposedStart);
+              const width = pctWidth(row.proposedStart, row.proposedEnd);
+              html += `<div class="gantt-bar gantt-bar--proposed" style="left:${left}%;width:${width}%;">
+                <div class="gantt-bar-tooltip"><strong>Proposed · ${escapeHtml(row.title)}</strong><br>${escapeHtml(pStr)}</div>
+              </div>`;
+            }
+
+            if ((mode === 'overlay' || mode === 'actual') && row.actualStart != null && row.actualEnd != null) {
+              const left = pctPos(row.actualStart);
+              const width = pctWidth(row.actualStart, row.actualEnd);
+              html += `<div class="gantt-bar gantt-bar--actual ${row.colorClass}" style="left:${left}%;width:${width}%;">
+                <div class="gantt-bar-tooltip"><strong>Actual · ${escapeHtml(row.title)}</strong><br>${escapeHtml(aStr)} · ${row.percent}%${row.hasDirectLog ? '' : ' (project span)'}</div>
+              </div>`;
+            }
+
+            html += '</div>';
+            if (isOverlay) {
+              html += `<div class="gantt-row-var">${renderVariancePill(row)}</div>`;
+            }
+            html += '</div>';
           });
           html += '</div></div>';
         });
 
         html += '</div></div>';
 
-        // Legend
+        if (!renderedRows) {
+          return `<div class="empty-msg"><p>No ${mode === 'proposed' ? 'proposed baseline' : 'actual timeline'} items match the current filter.</p></div>`;
+        }
+
+        // Discipline Color Legend
         html += '<div class="gantt-legend">';
-        sections.forEach((section) => {
-          html += `<div class="legend-item">`;
-          html += `<div class="legend-swatch ${section.colorClass}"></div>`;
-          html += `<span>${escapeHtml(section.title)}</span></div>`;
+        sections.forEach((sec) => {
+          html += `<div class="legend-item"><span class="legend-swatch ${sec.colorClass}"></span><span>${escapeHtml(sec.title)}</span></div>`;
         });
         html += '</div>';
 
-        container.innerHTML = html;
+        return html;
+      }
 
-        // Collapse/expand handlers
-        container.querySelectorAll('.gantt-section-header').forEach((header) => {
+      function wireSectionAccordions(root) {
+        if (!root) return;
+        root.querySelectorAll('.gantt-section-header').forEach((header) => {
           header.addEventListener('click', () => {
-            const targetId = header.getAttribute('data-target');
-            const target = document.getElementById(targetId);
+            const target = document.getElementById(header.getAttribute('data-target'));
             if (!target) return;
-            const isCollapsed = target.classList.contains('collapsed');
-            if (isCollapsed) {
-              target.classList.remove('collapsed');
-              header.classList.remove('collapsed');
-            } else {
-              target.classList.add('collapsed');
-              header.classList.add('collapsed');
-            }
+            const collapsed = target.classList.toggle('collapsed');
+            header.classList.toggle('collapsed', collapsed);
           });
         });
       }
 
-      /* ── Print report: sub-item completeness and days consumed from the actual site updates.
-         Read-only — uses the same project + update logs as the chart and leaves the chart as is. ── */
-      function renderPrintReport(project, logs, timelineData) {
-        const DAY = 86400000;
-        const startOfDay = (ts) => { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); };
-        const daysInclusive = (a, b) => Math.round((startOfDay(b) - startOfDay(a)) / DAY) + 1;
-        const norm = (v) => String(v || '').trim().toLowerCase().replace(/\s+section$/, '');
-        const pctOf = (v) => Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
-        const esc = (v) => escapeHtml(String(v == null ? '' : v));
-        const day = (ts) => formatShortDate(new Date(ts));
-        const statusOf = (pct) => (pct >= 100 ? ['Completed', 'done'] : pct > 0 ? ['In progress', 'wip'] : ['Not started', 'none']);
-        const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+      // ──────────────────────────────────────────────────
+      // Render KPIs, Charts & Variance Table
+      // ──────────────────────────────────────────────────
+      function renderAll() {
+        const emptyPanel = document.getElementById('emptyPanel');
+        const singlePanel = document.getElementById('singleChartPanel');
+        const splitPanel = document.getElementById('splitChartPanel');
+        const kpiStrip = document.getElementById('kpiStrip');
+        const variancePanel = document.getElementById('variancePanel');
+        const noBaselineNotice = document.getElementById('noBaselineNotice');
 
-        const entries = logs
-          .map((log) => ({ ...log, ts: new Date(log.timestamp).getTime() }))
-          .filter((log) => !isNaN(log.ts));
+        if (!comparisonModel || !comparisonModel.sections.length) {
+          emptyPanel.hidden = false;
+          singlePanel.hidden = true;
+          splitPanel.hidden = true;
+          kpiStrip.hidden = true;
+          variancePanel.hidden = true;
+          noBaselineNotice.hidden = true;
+          return;
+        }
 
-        let totalItems = 0;
-        let completedItems = 0;
-        let itemsWithUpdates = 0;
-        let progressUpdates = 0;
+        emptyPanel.hidden = true;
+        kpiStrip.hidden = false;
+        variancePanel.hidden = false;
 
-        const sectionBlocks = timelineData.sections.map((sec) => {
-          const section = project.sections[sec.key];
-          const tracked = section.items.filter((item) => item.tracked !== false);
-          // Logs name the section by its display title ("Electrical", "Operations Section")
-          const names = new Set([sec.key, sec.title, section.title, SECTION_DEFS[sec.key] && SECTION_DEFS[sec.key].title].map(norm));
-          const sectionLogs = entries.filter((log) => names.has(norm(log.section)));
+        const { project, proposedSchedule, sections, hasProposed, proposedRange, actualRange, sharedRange, stats } = comparisonModel;
 
-          const rows = tracked.map((item) => {
-            const itemLogs = sectionLogs
-              .filter((log) => log.item === item.title || log.item === item.id)
-              .sort((a, b) => a.ts - b.ts);
-            const pct = pctOf(item.percent);
-            totalItems += 1;
-            if (pct >= 100) completedItems += 1;
-            if (itemLogs.length) itemsWithUpdates += 1;
-            progressUpdates += itemLogs.length;
-            const first = itemLogs[0];
-            const last = itemLogs[itemLogs.length - 1];
-            return {
-              title: item.title,
-              pct,
-              first: first ? first.ts : null,
-              last: last ? last.ts : null,
-              days: first ? daysInclusive(first.ts, last.ts) : null,
-              updates: itemLogs.length,
-              lastBy: last ? last.user : ''
-            };
-          });
+        // Header metadata
+        const completed = isProjectCompleted(project);
+        const badge = document.getElementById('projectStatusBadge');
+        badge.textContent = completed ? 'Completed Project' : String(project.status || 'in_progress').replace(/_/g, ' ');
+        badge.classList.toggle('is-active', !completed);
 
-          const dated = rows.filter((r) => r.first !== null);
-          const secStart = dated.length ? Math.min(...dated.map((r) => r.first)) : null;
-          const secEnd = dated.length ? Math.max(...dated.map((r) => r.last)) : null;
-          return {
-            title: sec.title,
-            colorClass: sec.colorClass,
-            pct: getSectionPercent(section),
-            start: secStart,
-            end: secEnd,
-            days: secStart !== null ? daysInclusive(secStart, secEnd) : null,
-            updates: rows.reduce((sum, r) => sum + r.updates, 0),
-            rows
-          };
+        document.getElementById('chartTitle').textContent = `${project.title}`;
+        document.getElementById('chartSubtitle').textContent = hasProposed
+          ? `Comparing baseline "${proposedSchedule.schedule_name}" against actual recorded completion timelines.`
+          : 'Actual recorded completion timeline (no proposed schedule baseline saved yet).';
+
+        const studioUrl = `gantt_chart_creator.html?project_id=${encodeURIComponent(project.id)}`;
+        document.getElementById('openStudioBtn').href = studioUrl;
+        document.getElementById('createBaselineLink').href = studioUrl;
+        noBaselineNotice.hidden = hasProposed;
+
+        // KPI Cards
+        document.getElementById('kpiProposedDuration').textContent = hasProposed ? plural(proposedRange.days, 'day') : 'No Baseline';
+        document.getElementById('kpiProposedDates').textContent = hasProposed
+          ? `${formatShortDate(proposedRange.start)} → ${formatShortDate(proposedRange.end)}`
+          : 'Create a baseline in Gantt Studio';
+
+        document.getElementById('kpiActualDuration').textContent = actualRange ? plural(actualRange.days, 'day') : '—';
+        document.getElementById('kpiActualDates').textContent = actualRange
+          ? `${formatShortDate(actualRange.start)} → ${formatShortDate(actualRange.end)}`
+          : 'No site update logs';
+
+        const varVal = document.getElementById('kpiVariance');
+        const varSub = document.getElementById('kpiVarianceSub');
+        varVal.classList.remove('is-ahead', 'is-delayed', 'is-ontime');
+        if (stats.overallVariance === null) {
+          varVal.textContent = '—';
+          varSub.textContent = 'Requires proposed baseline';
+        } else if (stats.overallVariance === 0) {
+          varVal.textContent = 'On Schedule';
+          varVal.classList.add('is-ontime');
+          varSub.textContent = 'Finished exactly on planned date';
+        } else if (stats.overallVariance < 0) {
+          varVal.textContent = `${Math.abs(stats.overallVariance)}d Ahead`;
+          varVal.classList.add('is-ahead');
+          varSub.textContent = `Completed ${plural(Math.abs(stats.overallVariance), 'day')} early`;
+        } else {
+          varVal.textContent = `+${stats.overallVariance}d Delayed`;
+          varVal.classList.add('is-delayed');
+          varSub.textContent = `Finished ${plural(stats.overallVariance, 'day')} past planned end`;
+        }
+
+        const adhVal = document.getElementById('kpiAdherence');
+        const adhSub = document.getElementById('kpiAdherenceSub');
+        if (stats.adherencePct !== null) {
+          adhVal.textContent = `${stats.adherencePct}%`;
+          adhSub.textContent = `${stats.onTimeCount + stats.aheadCount} on-time/ahead · ${stats.delayedCount} delayed (${stats.matchedCount} matched)`;
+        } else {
+          adhVal.textContent = '—';
+          adhSub.textContent = `${plural(stats.totalRows, 'tracked sub-item')} in actual view`;
+        }
+
+        // Filter disciplines
+        const filteredSections = selectedDiscipline === 'all'
+          ? sections
+          : sections.filter((s) => s.key === selectedDiscipline);
+
+        // Render Charts based on View Mode
+        if (viewMode === 'split') {
+          singlePanel.hidden = true;
+          splitPanel.hidden = false;
+
+          const propAxis = (sharedAxis && hasProposed) ? sharedRange : (proposedRange || sharedRange);
+          const actAxis = (sharedAxis && hasProposed) ? sharedRange : (actualRange || sharedRange);
+
+          document.getElementById('splitProposedMeta').textContent = hasProposed
+            ? `${proposedSchedule.schedule_name} · ${formatShortDate(proposedRange.start)} → ${formatShortDate(proposedRange.end)}`
+            : 'No proposed schedule saved for this project';
+          document.getElementById('splitActualMeta').textContent = actualRange
+            ? `Recorded site updates · ${formatShortDate(actualRange.start)} → ${formatShortDate(actualRange.end)}`
+            : 'No site updates recorded';
+
+          const pEl = document.getElementById('splitProposedContainer');
+          const aEl = document.getElementById('splitActualContainer');
+          pEl.innerHTML = renderGanttHtml(filteredSections, propAxis, 'proposed', 'split-p');
+          aEl.innerHTML = renderGanttHtml(filteredSections, actAxis, 'actual', 'split-a');
+          wireSectionAccordions(pEl);
+          wireSectionAccordions(aEl);
+
+          // Sync horizontal scroll between left & right timelines when shared axis is active
+          const pWrap = pEl.querySelector('.gantt-timeline-wrapper');
+          const aWrap = aEl.querySelector('.gantt-timeline-wrapper');
+          if (pWrap && aWrap && sharedAxis) {
+            let syncing = false;
+            pWrap.addEventListener('scroll', () => {
+              if (syncing) return;
+              syncing = true;
+              aWrap.scrollLeft = pWrap.scrollLeft;
+              requestAnimationFrame(() => { syncing = false; });
+            });
+            aWrap.addEventListener('scroll', () => {
+              if (syncing) return;
+              syncing = true;
+              pWrap.scrollLeft = aWrap.scrollLeft;
+              requestAnimationFrame(() => { syncing = false; });
+            });
+          }
+        } else {
+          splitPanel.hidden = true;
+          singlePanel.hidden = false;
+
+          const titleEl = document.getElementById('singlePanelTitle');
+          const descEl = document.getElementById('singlePanelDesc');
+          const overlayLegend = document.getElementById('overlayLegend');
+
+          let axis = sharedRange;
+          if (viewMode === 'overlay') {
+            titleEl.textContent = 'Proposed vs. Actual Timeline Overlay';
+            descEl.textContent = 'Planned baseline (top hatched bar) stacked directly over actual execution (bottom solid bar) on a unified timeline.';
+            overlayLegend.style.display = 'flex';
+          } else if (viewMode === 'proposed') {
+            titleEl.textContent = 'Proposed Baseline Gantt Chart';
+            descEl.textContent = hasProposed ? `Baseline "${proposedSchedule.schedule_name}" planned dates.` : 'No proposed baseline schedule found.';
+            overlayLegend.style.display = 'none';
+            axis = sharedAxis ? sharedRange : (proposedRange || sharedRange);
+          } else {
+            titleEl.textContent = 'Actual Execution Gantt Chart';
+            descEl.textContent = 'Actual site progress timelines derived from recorded project update logs.';
+            overlayLegend.style.display = 'none';
+            axis = sharedAxis ? sharedRange : (actualRange || sharedRange);
+          }
+
+          const container = document.getElementById('ganttContainer');
+          container.innerHTML = renderGanttHtml(filteredSections, axis, viewMode, 'main');
+          wireSectionAccordions(container);
+        }
+
+        // Render Variance Comparison Table
+        renderVarianceTable(filteredSections);
+        document.getElementById('printFooter').textContent =
+          `Project Tracker — Proposed vs. Actual Gantt Comparison · ${project.title} · Printed ${fmtDate(new Date())}`;
+      }
+
+      function renderVarianceTable(sections) {
+        const tbody = document.getElementById('varianceTableBody');
+        const allRows = sections.flatMap((s) => s.rows);
+        const filtered = allRows.filter((r) => {
+          if (varianceFilter === 'delayed') return r.variance !== null && r.variance > 0;
+          if (varianceFilter === 'ontime') return r.variance !== null && r.variance <= 0;
+          if (varianceFilter === 'unmatched') return r.matchType !== 'matched';
+          return true;
         });
 
-        // Overall completeness: average of enabled sections (same rule as the dashboard)
-        const enabledKeys = getEnabledSections(project);
-        const overallPct = enabledKeys.length
-          ? Math.round(enabledKeys.reduce((sum, key) => sum + getSectionPercent(project.sections[key]), 0) / enabledKeys.length)
-          : 0;
-        const projStart = entries.length ? Math.min(...entries.map((l) => l.ts)) : null;
-        const projEnd = entries.length ? Math.max(...entries.map((l) => l.ts)) : null;
-        const projDays = projStart !== null ? daysInclusive(projStart, projEnd) : null;
-        const statusLabel = String(project.status || 'in_progress').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+        document.getElementById('varianceTableSub').textContent =
+          `Showing ${filtered.length} of ${allRows.length} sub-items · Variance measures actual completion date minus proposed end date.`;
 
-        document.getElementById('printSummary').innerHTML = `
-          <div class="pr-kpis">
-            <div class="pr-kpi"><div class="k">Overall completeness</div><div class="v">${overallPct}%</div><div class="s">Status: ${esc(statusLabel)}</div></div>
-            <div class="pr-kpi"><div class="k">Actual period</div><div class="v">${projStart !== null ? day(projStart) : '—'}</div><div class="s">to ${projEnd !== null ? day(projEnd) : '—'}</div></div>
-            <div class="pr-kpi"><div class="k">Total days consumed</div><div class="v">${projDays !== null ? plural(projDays, 'day') : '—'}</div><div class="s">First to last site update</div></div>
-            <div class="pr-kpi"><div class="k">Sub-items completed</div><div class="v">${completedItems} / ${totalItems}</div><div class="s">${plural(progressUpdates, 'progress update')} logged</div></div>
-          </div>
-          <p class="pr-basis">Based on actual on-site updates recorded in the activity log · ${plural(timelineData.sections.length, 'section')} · Printed ${esc(fmtDate(new Date()))}</p>`;
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--pt-muted);">No sub-items match the selected filter.</td></tr>';
+          return;
+        }
 
-        const colgroup = `<colgroup>
-            <col style="width:4%"><col style="width:24%"><col style="width:14%"><col style="width:9%">
-            <col style="width:10%"><col style="width:10%"><col style="width:7%"><col style="width:6%"><col style="width:16%">
-          </colgroup>`;
-        const head = `<thead><tr>
-            <th>#</th><th>Sub-item</th><th>Completeness</th><th>Status</th>
-            <th>First update</th><th>Last update</th><th class="num">Days consumed</th><th class="num">Updates</th><th>Last updated by</th>
-          </tr></thead>`;
+        tbody.innerHTML = filtered.map((r) => {
+          const propRange = r.proposedStart != null ? `${formatShortDate(r.proposedStart)} → ${formatShortDate(r.proposedEnd)}` : '<span class="muted">—</span>';
+          const actRange = r.actualStart != null ? `${formatShortDate(r.actualStart)} → ${formatShortDate(r.actualEnd)}` : '<span class="muted">—</span>';
+          return `
+            <tr>
+              <td class="item-name">${escapeHtml(r.title)}</td>
+              <td><span class="disc-tag"><span class="gantt-section-dot" style="background:${r.colorHex};width:8px;height:8px;"></span>${escapeHtml(r.sectionLabel)}</span></td>
+              <td>${propRange}</td>
+              <td class="num">${r.proposedDays != null ? r.proposedDays : '<span class="muted">—</span>'}</td>
+              <td>${actRange}</td>
+              <td class="num">${r.actualDays != null ? r.actualDays : '<span class="muted">—</span>'}</td>
+              <td class="num">${renderVariancePill(r)}</td>
+              <td>
+                <span class="mini-bar ${r.percent >= 100 ? 'done' : ''}"><span style="width:${r.percent}%"></span></span>
+                <strong>${r.percent}%</strong>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
 
-        let n = 0;
-        const bodies = sectionBlocks.map((block) => {
-          const period = block.start !== null
-            ? `Actual period ${day(block.start)} → ${day(block.end)} (${plural(block.days, 'day')})`
-            : 'No site updates recorded';
-          const rows = block.rows.map((r) => {
-            n += 1;
-            const [label, cls] = statusOf(r.pct);
-            return `<tr>
-              <td class="num">${n}</td>
-              <td>${esc(r.title)}</td>
-              <td><span class="pr-bar ${cls === 'done' ? 'done' : ''}"><span style="width:${r.pct}%"></span></span><strong>${r.pct}%</strong></td>
-              <td><span class="pr-status ${cls}">${label}</span></td>
-              <td>${r.first !== null ? day(r.first) : '<span class="muted">—</span>'}</td>
-              <td>${r.last !== null ? day(r.last) : '<span class="muted">—</span>'}</td>
-              <td class="num">${r.days !== null ? r.days : '<span class="muted">—</span>'}</td>
-              <td class="num">${r.updates}</td>
-              <td>${r.lastBy ? esc(r.lastBy) : '<span class="muted">—</span>'}</td>
-            </tr>`;
-          }).join('');
-          return `<tbody>
-            <tr class="pr-section-row"><td colspan="9"><div class="pr-section-head">
-              <span><span class="pr-swatch ${block.colorClass}"></span><strong>${esc(block.title)}</strong></span>
-              <span>${plural(block.rows.length, 'sub-item')}</span>
-              <span>Section completeness <strong>${block.pct}%</strong></span>
-              <span>${period}</span>
-              <span>${plural(block.updates, 'update')}</span>
-            </div></td></tr>
-            ${rows}
-          </tbody>`;
+      // ──────────────────────────────────────────────────
+      // Load Project + Proposed Schedules
+      // ──────────────────────────────────────────────────
+      function populateProjectSelect(preferredId) {
+        const select = document.getElementById('projectSelect');
+        const allProjs = listProjects(appState);
+        const completedProjs = allProjs.filter((p) => isProjectCompleted(p));
+
+        let candidates = includeActiveProjects ? allProjs : completedProjs;
+
+        // If URL points to an active project, make sure it's still selectable
+        if (preferredId && appState.projects[preferredId] && !candidates.some((p) => p.id === preferredId)) {
+          candidates = [appState.projects[preferredId], ...candidates];
+        }
+
+        // Fallback to all projects if zero completed projects exist yet
+        if (!candidates.length && allProjs.length) {
+          candidates = allProjs;
+          includeActiveProjects = true;
+          document.getElementById('includeActiveToggle').checked = true;
+        }
+
+        document.getElementById('projectCountMeta').textContent = `${candidates.length} available`;
+
+        if (!candidates.length) {
+          select.innerHTML = '<option value="">No projects found</option>';
+          select.disabled = true;
+          return null;
+        }
+
+        select.disabled = false;
+        select.innerHTML = candidates.map((p) => {
+          const tag = isProjectCompleted(p) ? 'Completed' : String(p.status || 'in_progress').replace(/_/g, ' ');
+          return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.title)} [${escapeHtml(tag.toUpperCase())}]</option>`;
         }).join('');
 
-        const total = `<tbody><tr class="pr-total">
-            <td></td>
-            <td>Project total · ${plural(totalItems, 'sub-item')}</td>
-            <td>${overallPct}% overall</td>
-            <td>${completedItems} / ${totalItems}</td>
-            <td>${projStart !== null ? day(projStart) : '—'}</td>
-            <td>${projEnd !== null ? day(projEnd) : '—'}</td>
-            <td class="num">${projDays !== null ? projDays : '—'}</td>
-            <td class="num">${progressUpdates}</td>
-            <td></td>
-          </tr></tbody>`;
-
-        document.getElementById('printDetails').innerHTML = `
-          <h2>Sub-item Progress Details</h2>
-          <p class="pr-sub">${esc(project.title)} · completeness per sub-item and days consumed, based on actual site updates</p>
-          <table class="pr-table">${colgroup}${head}${bodies}${total}</table>
-          <div class="pr-notes">
-            <strong>How to read this report.</strong>
-            Completeness is the latest percentage recorded for each sub-item.
-            Days consumed counts calendar days from the first to the last recorded update of the sub-item, inclusive (a single day of updates counts as 1 day).
-            Sub-items showing “—” have no updates recorded in the activity log${totalItems - itemsWithUpdates ? ` (${totalItems - itemsWithUpdates} of ${totalItems})` : ''}; on the chart they use their section’s or the project’s update period.
-            Section completeness averages the tracked sub-items; overall completeness averages the enabled sections.
-          </div>
-          <div class="pr-footer">Generated by Project Tracker — Completed Project Gantt Chart</div>`;
+        const chosenId = (preferredId && candidates.some((p) => p.id === preferredId))
+          ? preferredId
+          : candidates[0].id;
+        select.value = chosenId;
+        return appState.projects[chosenId];
       }
 
-      function buildMonthMarkers(minTs, maxTs) {
-        const markers = [];
-        const start = new Date(minTs);
-        start.setDate(1);
-        start.setHours(0, 0, 0, 0);
-        const end = new Date(maxTs);
+      function populateDisciplineFilter() {
+        const sel = document.getElementById('disciplineFilter');
+        const sections = comparisonModel ? comparisonModel.sections : [];
+        sel.innerHTML = '<option value="all">All Disciplines</option>' +
+          sections.map((s) => `<option value="${escapeHtml(s.key)}">${escapeHtml(s.title)} (${s.rows.length})</option>`).join('');
+        selectedDiscipline = 'all';
+        sel.value = 'all';
+      }
 
-        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-                            'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-        let current = new Date(start);
-        while (current <= end) {
-          const mStart = Math.max(current.getTime(), minTs);
-          const nextMonth = new Date(current.getFullYear(), current.getMonth() + 1, 1);
-          const mEnd = Math.min(nextMonth.getTime(), maxTs);
-          const label = monthNames[current.getMonth()] + ' ' + current.getFullYear();
-          markers.push({ start: mStart, end: mEnd, label });
-          current = nextMonth;
+      async function loadSelectedSchedule(scheduleId) {
+        if (!scheduleId) {
+          selectedSchedule = null;
+        } else {
+          try {
+            const detail = await apiGet(`gantt_schedule?id=${encodeURIComponent(scheduleId)}`);
+            selectedSchedule = detail && detail.data ? detail.data : null;
+          } catch (err) {
+            console.warn('Could not load proposed schedule details:', err);
+            selectedSchedule = null;
+          }
         }
-        return markers;
+        comparisonModel = activeProject ? buildComparisonModel(activeProject, allLogs, selectedSchedule) : null;
+        populateDisciplineFilter();
+        renderAll();
       }
 
-      function formatShortDate(date) {
-        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-                            'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        return monthNames[date.getMonth()] + ' ' + date.getDate() + ', ' + date.getFullYear();
+      async function selectProject(project) {
+        activeProject = project;
+        selectedSchedule = null;
+        projectSchedules = [];
+
+        const schedSel = document.getElementById('scheduleSelect');
+        const schedMeta = document.getElementById('scheduleCountMeta');
+
+        if (!project) {
+          schedSel.innerHTML = '<option value="">No schedule</option>';
+          schedSel.disabled = true;
+          schedMeta.textContent = '';
+          comparisonModel = null;
+          renderAll();
+          return;
+        }
+
+        // Sync URL cleanly without page reload
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('id', project.id);
+          window.history.replaceState({}, '', url.toString());
+        } catch (_) {}
+
+        try {
+          const listRes = await apiGet(`gantt_schedule?project_id=${encodeURIComponent(project.id)}`);
+          projectSchedules = Array.isArray(listRes.data) ? listRes.data : [];
+        } catch (_) {
+          projectSchedules = [];
+        }
+
+        schedMeta.textContent = projectSchedules.length ? `${projectSchedules.length} saved` : 'None saved';
+
+        if (!projectSchedules.length) {
+          schedSel.innerHTML = '<option value="">No proposed schedule saved</option>';
+          schedSel.disabled = true;
+          await loadSelectedSchedule(null);
+          return;
+        }
+
+        schedSel.disabled = false;
+        schedSel.innerHTML = projectSchedules.map((s) => {
+          const dt = s.created_at ? s.created_at.slice(0, 10) : '';
+          const st = s.status ? ` · ${s.status.toUpperCase()}` : '';
+          return `<option value="${s.id}">${escapeHtml(s.schedule_name || 'Proposed Schedule')} (${dt}${st})</option>`;
+        }).join('');
+
+        schedSel.value = String(projectSchedules[0].id);
+        await loadSelectedSchedule(projectSchedules[0].id);
       }
 
-      function escapeHtml(str) {
-        const div = document.createElement('div');
-        div.appendChild(document.createTextNode(str));
-        return div.innerHTML;
+      // ──────────────────────────────────────────────────
+      // Event Wiring
+      // ──────────────────────────────────────────────────
+      function wireEvents() {
+        document.getElementById('backButton').addEventListener('click', () => {
+          window.location.href = 'completed_project.html';
+        });
+
+        document.getElementById('printBtn').addEventListener('click', () => {
+          window.print();
+        });
+
+        document.getElementById('projectSelect').addEventListener('change', async (e) => {
+          const proj = appState.projects[e.target.value];
+          if (proj) await selectProject(proj);
+        });
+
+        document.getElementById('scheduleSelect').addEventListener('change', async (e) => {
+          await loadSelectedSchedule(e.target.value || null);
+        });
+
+        document.getElementById('disciplineFilter').addEventListener('change', (e) => {
+          selectedDiscipline = e.target.value || 'all';
+          renderAll();
+        });
+
+        document.getElementById('viewModeSwitch').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-mode]');
+          if (!btn) return;
+          viewMode = btn.getAttribute('data-mode');
+          document.querySelectorAll('#viewModeSwitch .seg-btn').forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+          renderAll();
+        });
+
+        document.getElementById('sharedAxisToggle').addEventListener('change', (e) => {
+          sharedAxis = e.target.checked;
+          renderAll();
+        });
+
+        document.getElementById('includeActiveToggle').addEventListener('change', async (e) => {
+          includeActiveProjects = e.target.checked;
+          const nextProj = populateProjectSelect(activeProject ? activeProject.id : '');
+          if (nextProj && (!activeProject || nextProj.id !== activeProject.id)) {
+            await selectProject(nextProj);
+          }
+        });
+
+        document.getElementById('expandAllBtn').addEventListener('click', () => {
+          document.querySelectorAll('.gantt-items.collapsed').forEach((el) => el.classList.remove('collapsed'));
+          document.querySelectorAll('.gantt-section-header.collapsed').forEach((el) => el.classList.remove('collapsed'));
+        });
+
+        document.getElementById('collapseAllBtn').addEventListener('click', () => {
+          document.querySelectorAll('.gantt-items').forEach((el) => el.classList.add('collapsed'));
+          document.querySelectorAll('.gantt-section-header').forEach((el) => el.classList.add('collapsed'));
+        });
+
+        document.getElementById('varianceFilterChips').addEventListener('click', (e) => {
+          const chip = e.target.closest('[data-var-filter]');
+          if (!chip) return;
+          varianceFilter = chip.getAttribute('data-var-filter') || 'all';
+          document.querySelectorAll('#varianceFilterChips .filter-chip').forEach((c) => {
+            c.classList.toggle('is-active', c === chip);
+          });
+          if (comparisonModel) {
+            const secs = selectedDiscipline === 'all'
+              ? comparisonModel.sections
+              : comparisonModel.sections.filter((s) => s.key === selectedDiscipline);
+            renderVarianceTable(secs);
+          }
+        });
       }
+
+      // ──────────────────────────────────────────────────
+      // Init
+      // ──────────────────────────────────────────────────
+      (async function init() {
+        if (window.ProjectTrackerUI) {
+          window.ProjectTrackerUI.showPageLoader('Loading timelines', 'Comparing proposed and actual schedules…');
+        }
+        try {
+          const [loadedState, logsRes] = await Promise.all([
+            loadProjectState(),
+            apiGet('update_logs').catch(() => ({ data: [] }))
+          ]);
+          appState = loadedState;
+          allLogs = Array.isArray(logsRes.data) ? logsRes.data : [];
+
+          wireEvents();
+          const initialProject = populateProjectSelect(urlProjectId);
+          await selectProject(initialProject);
+        } catch (err) {
+          console.error('Failed to load Gantt comparison:', err);
+          document.getElementById('emptyPanel').hidden = false;
+          document.getElementById('emptyState').innerHTML =
+            '<h3>Unable to load schedule data</h3><p>Please refresh the page or return to Completed Projects.</p>';
+        } finally {
+          if (window.ProjectTrackerUI) window.ProjectTrackerUI.hidePageLoader();
+        }
+      })();
     })();
   </script>
-  <script src=ui-shell.js?v=1></script>
 </body>
 </html>
