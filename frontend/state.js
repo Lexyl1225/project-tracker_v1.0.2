@@ -890,131 +890,29 @@
     if (input) setTimeout(() => input.focus(), 50);
   };
 
-  // Inject RBAC navigation bar across authenticated pages
+  // Inject unified UI shell (persistent collapsible sidebar + gear animation) across authenticated pages
   const mountRbacNavigationBar = () => {
     if (!global.document || !global.document.body) return;
-    const path = (global.location && global.location.pathname) || '';
-    if (path.endsWith('login.html')) {
-      const badge = global.document.querySelector('.brand-badge');
-      if (badge) {
-        badge.style.cssText = 'width:72px;height:72px;flex-shrink:0;border-radius:16px;background:radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.18), rgba(15, 23, 42, 0.85));border:1px solid rgba(56, 189, 248, 0.28);padding:6px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 25px rgba(0, 0, 0, 0.45), 0 0 20px rgba(56, 189, 248, 0.14);overflow:hidden;';
-        if (!badge.querySelector('img')) {
-          badge.innerHTML = '<img src="images/project_tracker_25p.png?v=2" onerror="this.onerror=null;this.src=\'/images/project_tracker_25p.png\';" alt="Project Tracker Logo" class="brand-logo" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.45));" />';
-        }
-      }
+    const doc = global.document;
+
+    // Ensure ui-shell.css is present on every page that loads state.js
+    if (doc.head && !doc.querySelector('link[href*="ui-shell.css"]')) {
+      const link = doc.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'ui-shell.css?v=1';
+      doc.head.appendChild(link);
+    }
+
+    // Ensure ui-shell.js is loaded and sidebar is mounted
+    if (global.ProjectTrackerUI && typeof global.ProjectTrackerUI.mountSidebar === 'function') {
+      global.ProjectTrackerUI.mountSidebar();
       return;
     }
-    if (path.endsWith('404.html') || global.document.getElementById('agyRbacTopbar')) {
-      return;
-    }
-    if (!isAuthenticated()) return;
 
-    const user = getCurrentUser();
-    const role = getUserRole();
-    const admin = role === 'admin';
-
-    if (global.document.head && !global.document.getElementById('agyRbacPrintStyle')) {
-      const styleEl = global.document.createElement('style');
-      styleEl.id = 'agyRbacPrintStyle';
-      styleEl.textContent = `
-        #agyRbacTopbar {
-          background: rgba(15,23,42,0.95);
-          border-bottom: 1px solid rgba(56,189,248,0.22);
-          padding: 8px 18px;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          flex-wrap: wrap;
-          gap: 10px;
-          font-family: system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
-          font-size: 0.84rem;
-          color: #e2e8f0;
-          position: sticky;
-          top: 0;
-          z-index: 9990;
-          backdrop-filter: blur(8px);
-        }
-        @media print {
-          #agyRbacTopbar,
-          #agyChangePwdModal,
-          #agyToastContainer,
-          .no-print {
-            display: none !important;
-            visibility: hidden !important;
-            height: 0 !important;
-            max-height: 0 !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            border: none !important;
-            overflow: hidden !important;
-          }
-        }
-      `;
-      global.document.head.appendChild(styleEl);
-    }
-
-    const bar = global.document.createElement('nav');
-    bar.id = 'agyRbacTopbar';
-    bar.className = 'no-print';
-    bar.setAttribute('aria-label', 'Role-based navigation');
-
-    if (global.addEventListener) {
-      global.addEventListener('beforeprint', () => {
-        bar.style.setProperty('display', 'none', 'important');
-      });
-      global.addEventListener('afterprint', () => {
-        bar.style.removeProperty('display');
-      });
-    }
-
-    const roleBadgeStyle = admin
-      ? 'background:rgba(56,189,248,0.18);color:#38bdf8;border:1px solid rgba(56,189,248,0.45);'
-      : 'background:rgba(34,197,94,0.16);color:#4ade80;border:1px solid rgba(34,197,94,0.4);';
-
-    const linkStyle = (target) => {
-      const active = path.endsWith(target);
-      return [
-        'text-decoration:none',
-        'padding:6px 12px',
-        'border-radius:999px',
-        'font-weight:600',
-        'transition:all 0.15s ease',
-        active
-          ? 'background:#38bdf8;color:#082f49;'
-          : 'background:rgba(30,41,59,0.75);color:#cbd5e1;border:1px solid rgba(148,163,184,0.2);',
-      ].join(';');
-    };
-
-    bar.innerHTML = `
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-        <span style="font-weight:700;color:#f8fafc;letter-spacing:0.2px;">⚡ Project Tracker</span>
-        <span style="padding:3px 10px;border-radius:999px;font-size:0.74rem;font-weight:700;text-transform:uppercase;${roleBadgeStyle}">
-          ${admin ? 'Admin' : 'Regular User'}
-        </span>
-        <span style="color:#94a3b8;">Signed in as <strong style="color:#f8fafc;">${user.fullName || user.username}</strong> (@${user.username})</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        ${admin ? `<a href="admin_dashboard.html" style="${linkStyle('admin_dashboard.html')}">🛡️ Admin & Users</a>` : ''}
-        <a href="user_index.html" style="${linkStyle('user_index.html')}">📊 Projects Dashboard</a>
-        <a href="gantt_chart_creator.html" style="${linkStyle('gantt_chart_creator.html')}">📅 Gantt Studio</a>
-        <a href="completed_project.html" style="${linkStyle('completed_project.html')}">✅ Completed</a>
-        <a href="user_update_logs.html" style="${linkStyle('user_update_logs.html')}">🕓 Activity Logs</a>
-        <button type="button" id="agyTopbarChangePwdBtn" style="padding:6px 12px;border-radius:999px;border:1px solid rgba(56,189,248,0.35);background:rgba(15,23,42,0.8);color:#38bdf8;font-weight:600;cursor:pointer;font-size:0.82rem;">🔑 Change Password</button>
-        <button type="button" id="agyTopbarLogoutBtn" style="padding:6px 12px;border-radius:999px;border:1px solid rgba(239,68,68,0.4);background:rgba(239,68,68,0.12);color:#fca5a5;font-weight:600;cursor:pointer;font-size:0.82rem;">Sign Out</button>
-      </div>
-    `;
-
-    global.document.body.insertBefore(bar, global.document.body.firstChild);
-
-    const pwdBtn = global.document.getElementById('agyTopbarChangePwdBtn');
-    if (pwdBtn) pwdBtn.addEventListener('click', openChangePasswordModal);
-
-    const outBtn = global.document.getElementById('agyTopbarLogoutBtn');
-    if (outBtn) {
-      outBtn.addEventListener('click', () => {
-        logout();
-        global.location.href = 'login.html';
-      });
+    if (!doc.querySelector('script[src*="ui-shell.js"]')) {
+      const script = doc.createElement('script');
+      script.src = 'ui-shell.js?v=1';
+      doc.body.appendChild(script);
     }
   };
 

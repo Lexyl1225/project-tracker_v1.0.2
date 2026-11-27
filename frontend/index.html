@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" type="image/x-icon" href="images/tomshead.ico">
   <title>Project Developments Dashboard</title>
+  <link rel="stylesheet" href="ui-shell.css?v=1" />
   <style>
     :root {
       --bg: #0f172a;
@@ -1246,6 +1247,76 @@
       .title, .percent, .subitem-title, .subitem-value { color: #0f172a !important; }
       .desc, .footnote, .subitems-header, .overview-label { color: #475569 !important; }
     }
+    /* Refined modern enterprise overrides for Public Overview */
+    .topbar {
+      background: rgba(10, 16, 30, 0.88) !important;
+      border-bottom: 1px solid var(--pt-border) !important;
+      animation: none !important;
+    }
+    .topbar::after { display: none !important; }
+    .topbar .logo { animation: none !important; box-shadow: 0 4px 14px rgba(56, 189, 248, 0.14) !important; }
+    .topbar__site-sub::before { animation: none !important; }
+    h1 {
+      background: none !important;
+      -webkit-background-clip: initial !important;
+      background-clip: initial !important;
+      -webkit-text-fill-color: var(--pt-text) !important;
+      color: var(--pt-text) !important;
+      filter: none !important;
+      animation: none !important;
+      letter-spacing: -0.025em !important;
+    }
+    .subtitle::before { animation: none !important; }
+    .card {
+      background: linear-gradient(180deg, rgba(22, 35, 61, 0.52), rgba(13, 21, 38, 0.92)) !important;
+      border: 1px solid var(--pt-border) !important;
+      box-shadow: var(--pt-shadow-sm) !important;
+      animation: none !important;
+    }
+    .card::before {
+      height: 3px !important;
+      background: linear-gradient(90deg, var(--pt-accent), var(--pt-indigo)) !important;
+      animation: none !important;
+      opacity: 0.8 !important;
+    }
+    .card::after { display: none !important; }
+    .card:hover {
+      transform: translateY(-3px) !important;
+      border-color: var(--pt-border-accent) !important;
+      box-shadow: var(--pt-shadow) !important;
+    }
+    .card.overview::before {
+      inset: 0 0 auto 0 !important;
+      height: 3px !important;
+      padding: 0 !important;
+      -webkit-mask: none !important;
+      mask: none !important;
+      background: linear-gradient(90deg, var(--pt-accent), var(--pt-indigo), transparent) !important;
+      animation: none !important;
+    }
+    .overview-metric {
+      background: rgba(8, 13, 25, 0.58) !important;
+      border: 1px solid var(--pt-border) !important;
+      animation: none !important;
+    }
+    .overview-metric::after { display: none !important; }
+    .overview-metric .metric-value {
+      background: none !important;
+      -webkit-text-fill-color: var(--pt-text) !important;
+      color: var(--pt-text) !important;
+      filter: none !important;
+      animation: none !important;
+    }
+    .progress-fill {
+      background: linear-gradient(90deg, var(--pt-accent-strong), var(--pt-accent)) !important;
+      box-shadow: none !important;
+      animation: none !important;
+    }
+    .progress-fill::after { display: none !important; }
+    .progress-value .percent { text-shadow: none !important; color: var(--pt-text) !important; }
+    .status::before { animation: none !important; box-shadow: none !important; }
+    .project-switcher, .page-actions, body > header { animation: none !important; }
+    .btn::after { display: none !important; }
   </style>
 </head>
 
@@ -1261,6 +1332,7 @@
         </div>
       </div>
       <div class="topbar__actions">
+        <a class="btn btn--logout" id="topbarSignInBtn" href="login.html" style="text-decoration:none;">Sign In</a>
         <div class="topbar__user" id="topbarUser" hidden>
           <div class="topbar__avatar" id="topbarAvatar" aria-hidden="true"></div>
           <span class="topbar__username" id="topbarUsername"></span>
@@ -1587,6 +1659,7 @@
   </main>
 
   <script src="state.js"></script>
+  <script src="ui-shell.js?v=1"></script>
   <script>
     (function () {
       const {

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" type="image/x-icon" href="images/tomshead.ico">
   <title>Gantt Chart Creator</title>
+  <link rel=stylesheet href=ui-shell.css?v=1 />
   <!-- noUiSlider for date range slider -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.js"></script>
@@ -704,7 +705,22 @@
 
   <!-- ── Loading overlay ── -->
   <div class="loading-overlay" id="loadingOverlay">
-    <div class="spinner"></div> Loading project data&hellip;
+    <div class="pt-loader-card pt-gear-active">
+      <svg class="pt-gear-svg" width="34" height="34" viewBox="0 0 60 60" fill="none" aria-hidden="true" style="color:var(--pt-accent);">
+        <g class="pt-gear-primary">
+          <path d="M22 9.5L23.9 12.6C25 12.8 26 13.1 26.9 13.5L30.2 12L32.3 14.1L30.8 17.4C31.3 18.3 31.6 19.3 31.8 20.4L35 22.3V25.7L31.8 27.6C31.6 28.7 31.3 29.7 30.8 30.6L32.3 33.9L30.2 36L26.9 34.5C26 34.9 25 35.2 23.9 35.4L22 38.5H18.6L16.7 35.4C15.6 35.2 14.6 34.9 13.7 34.5L10.4 36L8.3 33.9L9.8 30.6C9.3 29.7 9 28.7 8.8 27.6L5.6 25.7V22.3L8.8 20.4C9 19.3 9.3 18.3 9.8 17.4L8.3 14.1L10.4 12L13.7 13.5C14.6 13.1 15.6 12.8 16.7 12.6L18.6 9.5H22Z" transform="translate(1.7 0)" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" fill="rgba(56,189,248,0.12)" />
+          <circle cx="22" cy="24" r="5.2" stroke="currentColor" stroke-width="2.1" fill="rgba(8,13,25,0.85)" />
+        </g>
+        <g class="pt-gear-secondary">
+          <path d="M42.5 28.5L44 30.9C44.9 31.1 45.7 31.5 46.4 32L49 31L50.8 32.8L49.8 35.4C50.3 36.1 50.7 36.9 50.9 37.8L53.3 39.3V41.7L50.9 43.2C50.7 44.1 50.3 44.9 49.8 45.6L50.8 48.2L49 50L46.4 49C45.7 49.5 44.9 49.9 44 50.1L42.5 52.5H40.1L38.6 50.1C37.7 49.9 36.9 49.5 36.2 49L33.6 50L31.8 48.2L32.8 45.6C32.3 44.9 31.9 44.1 31.7 43.2L29.3 41.7V39.3L31.7 37.8C31.9 36.9 32.3 36.1 32.8 35.4L31.8 32.8L33.6 31L36.2 32C36.9 31.5 37.7 31.1 38.6 30.9L40.1 28.5H42.5Z" transform="translate(1.2 -2)" stroke="#818cf8" stroke-width="2" stroke-linejoin="round" fill="rgba(129,140,248,0.14)" />
+          <circle cx="42.5" cy="38.5" r="3.4" stroke="#818cf8" stroke-width="2" fill="rgba(8,13,25,0.85)" />
+        </g>
+      </svg>
+      <div class="pt-loader-text">
+        <span class="pt-loader-title">Gantt Studio</span>
+        <span class="pt-loader-sub">Loading project schedule data&hellip;</span>
+      </div>
+    </div>
   </div>
 
   <!-- ── Toast ── -->
@@ -2682,5 +2698,6 @@
 
   })();
   </script>
+  <script src=ui-shell.js?v=1></script>
 </body>
 </html>
