@@ -1004,14 +1004,6 @@
 
     <!-- Main Chart Viewport -->
     <section id="chartViewport">
-      <div class="panel" id="emptyPanel" hidden>
-        <div class="empty-msg" id="emptyState">
-          <h3>No completed projects available</h3>
-          <p>Once a project reaches completion, you can compare its Proposed Gantt Schedule against its Actual execution timeline here.</p>
-          <a class="btn primary" href="completed_project.html">View Completed Projects</a>
-        </div>
-      </div>
-
       <!-- Overlay / Single Panel Mode -->
       <div class="panel" id="singleChartPanel" hidden>
         <div class="panel-head">
@@ -1143,6 +1135,15 @@
 
       const params = new URLSearchParams(window.location.search);
       const urlProjectId = params.get('id') || params.get('project_id') || '';
+      const urlMode = (params.get('mode') || '').toLowerCase();
+      if (['overlay', 'split', 'proposed', 'actual'].includes(urlMode)) {
+        viewMode = urlMode;
+        document.querySelectorAll('#viewModeSwitch .seg-btn').forEach((b) => {
+          const active = b.getAttribute('data-mode') === viewMode;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+      }
 
       // Helpers
       const escapeHtml = (str = '') =>
@@ -1614,7 +1615,6 @@
       // Render KPIs, Charts & Variance Table
       // ──────────────────────────────────────────────────
       function renderAll() {
-        const emptyPanel = document.getElementById('emptyPanel');
         const singlePanel = document.getElementById('singleChartPanel');
         const splitPanel = document.getElementById('splitChartPanel');
         const kpiStrip = document.getElementById('kpiStrip');
@@ -1622,7 +1622,6 @@
         const noBaselineNotice = document.getElementById('noBaselineNotice');
 
         if (!comparisonModel || !comparisonModel.sections.length) {
-          emptyPanel.hidden = false;
           singlePanel.hidden = true;
           splitPanel.hidden = true;
           kpiStrip.hidden = true;
@@ -1631,7 +1630,6 @@
           return;
         }
 
-        emptyPanel.hidden = true;
         kpiStrip.hidden = false;
         variancePanel.hidden = false;
 
@@ -2031,9 +2029,9 @@
           await selectProject(initialProject);
         } catch (err) {
           console.error('Failed to load Gantt comparison:', err);
-          document.getElementById('emptyPanel').hidden = false;
-          document.getElementById('emptyState').innerHTML =
-            '<h3>Unable to load schedule data</h3><p>Please refresh the page or return to Completed Projects.</p>';
+          if (window.ProjectData && window.ProjectData.showToast) {
+            window.ProjectData.showToast('Unable to load schedule data. Please refresh.', 'error');
+          }
         } finally {
           if (window.ProjectTrackerUI) window.ProjectTrackerUI.hidePageLoader();
         }

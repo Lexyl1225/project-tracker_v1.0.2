@@ -671,10 +671,62 @@ _ensure_schema_and_seed()
 # =============================================================================
 # 3. FASTAPI APP & MIDDLEWARE
 # =============================================================================
+OPENAPI_TAGS = [
+    {
+        "name": "Authentication",
+        "description": "Web session sign-in, sign-out, token verification, current user profile, and self-service password change.",
+    },
+    {
+        "name": "Admin — Users",
+        "description": "Administrator RBAC user account CRUD, password resets, soft-delete/restore, and permanent deletion.",
+    },
+    {
+        "name": "Admin — API Keys & Settings",
+        "description": "Scoped revocable API keys (full or read-only), `.env` master key rotation, and public homepage visibility.",
+    },
+    {
+        "name": "Projects",
+        "description": "Project portfolio listing, creation, status transitions, full state sync, completed projects archive, and deletion.",
+    },
+    {
+        "name": "Disciplines & Custom Sections",
+        "description": "Sub-item progress tracking, discipline template definitions, and user-defined custom sections.",
+    },
+    {
+        "name": "Gantt Schedules",
+        "description": "Proposed baseline Gantt schedules and task updates powering Gantt Studio (`/gantt_chart_creator.html`) and Proposed vs. Actual Timeline Comparison (`/gantt_chart.html`).",
+    },
+    {
+        "name": "Activity & Audit Logs",
+        "description": "On-site project update logs (used by Dashboard Recent Activity and Actual Gantt timelines) and admin security audit trail.",
+    },
+    {
+        "name": "System & Legacy",
+        "description": "Service health status, deprecated compatibility routes, and legacy REST resources.",
+    },
+]
+
 app = FastAPI(
-    title="Project Tracker & REST API",
-    version="1.0.1",
-    description="FastAPI backend for Project Developments Tracker with API-key authentication.",
+    title="Project Tracker & Admin Console API",
+    version="1.0.2",
+    description=(
+        "FastAPI + SQLite REST API for **Project Developments Tracker**, **Interactive Gantt Studio**, "
+        "**Proposed vs. Actual Timeline Comparison**, and **Role-Based Admin Console**.\n\n"
+        "### Authentication\n"
+        "- **Web Sessions:** Sign in via `POST /api/auth/login` and pass `X-Session-Token` or `Authorization: Bearer <token>`.\n"
+        "- **CLI / Integrations:** Pass `X-API-Key` using either the master `.env` key or a scoped key generated under **Admin Console → API Keys**.\n\n"
+        "### Web Pages\n"
+        "- Dashboard: `/user_index.html` · Admin Console: `/admin_dashboard.html` · "
+        "Timeline Comparison: `/gantt_chart.html` · User Manual: `/user_manual.html`"
+    ),
+    openapi_tags=OPENAPI_TAGS,
+    swagger_ui_parameters={
+        "docExpansion": "list",
+        "filter": True,
+        "persistAuthorization": True,
+        "displayRequestDuration": True,
+        "defaultModelsExpandDepth": 2,
+    },
 )
 
 app.add_middleware(
@@ -1042,7 +1094,7 @@ def require_admin(
     return user
 
 
-@app.api_route("/api/auth/verify", methods=["GET", "POST"])
+@app.api_route("/api/auth/verify", methods=["GET", "POST"], tags=["Authentication"])
 async def verify_auth(
     request: Request,
     db: Session = Depends(get_db),
@@ -1059,7 +1111,7 @@ async def verify_auth(
     )
 
 
-@app.post("/api/auth/login")
+@app.post("/api/auth/login", tags=["Authentication"])
 async def login_user(
     request: Request,
     db: Session = Depends(get_db),
@@ -1130,11 +1182,12 @@ async def login_user(
     )
 
 
-@app.post("/api/auth/logout")
+@app.post("/api/auth/logout", tags=["Authentication"])
 async def logout_user(
     request: Request,
     db: Session = Depends(get_db),
 ):
+    """Revoke the active web session token and record an `auth.logout` audit entry."""
     token = extract_session_token(request)
     if token:
         sess = db.get(UserSession, token)
@@ -1153,14 +1206,15 @@ async def logout_user(
     return send_success({}, "Logged out successfully.")
 
 
-@app.get("/api/auth/me")
+@app.get("/api/auth/me", tags=["Authentication"])
 def get_me(
     user: UserAccount = Depends(require_current_user),
 ):
+    """Return the authenticated user's public profile and role."""
     return send_success({"user": user.to_public_dict()})
 
 
-@app.post("/api/auth/change-password")
+@app.post("/api/auth/change-password", tags=["Authentication"])
 async def change_own_password(
     request: Request,
     db: Session = Depends(get_db),
@@ -1199,8 +1253,8 @@ async def change_own_password(
 
 
 # --- Admin User Management CRUD & Password Reset ---
-@app.get("/api/admin/users")
-@app.get("/api/users")
+@app.get("/api/admin/users", tags=["Admin — Users"])
+@app.get("/api/users", tags=["Admin — Users"], include_in_schema=False)
 def admin_list_users(
     search: str = Query(default=""),
     role: str = Query(default="all"),
@@ -1251,17 +1305,23 @@ def admin_list_users(
     )
 
 
-@app.post("/api/admin/users", status_code=201)
+@app.post("/api/admin/users", status_code=201, tags=["Admin — Users"])
 async def admin_create_user(
     request: Request,
     db: Session = Depends(get_db),
     admin_user: UserAccount = Depends(require_admin),
 ):
+    """Create a new Admin or Regular user account.
+
+    Username accepts 3–50 characters (letters, numbers, spaces, `_`, `.`, `-`, `@`).
+    Initial password must be at least 6 characters. If a soft-deleted account with the
+    same username exists, it is reactivated and updated.
+    """
     body = await get_json_body(request)
     if not isinstance(body, dict):
         return error_response(400, "Invalid JSON payload.")
 
-    username = str(body.get("username") or "").strip()
+    username = " ".join(str(body.get("username") or "").split())
     full_name = str(body.get("fullName") or body.get("full_name") or "").strip()
     email = str(body.get("email") or "").strip()
     password = str(body.get("password") or "")
@@ -1270,9 +1330,9 @@ async def admin_create_user(
 
     if not username:
         return error_response(400, "Username is required.")
-    if not re.match(r"^[a-zA-Z0-9_.\-]{3,50}$", username):
+    if not re.match(r"^[a-zA-Z0-9_.\-@ ]{3,50}$", username):
         return error_response(
-            400, "Username must be 3-50 characters (letters, numbers, _, ., -)."
+            400, "Username must be 3-50 characters (letters, numbers, spaces, _, ., -, @)."
         )
     if len(password) < 6:
         return error_response(400, "Password must be at least 6 characters.")
@@ -1355,7 +1415,7 @@ async def admin_create_user(
     )
 
 
-@app.api_route("/api/admin/users/{user_id}", methods=["PUT", "PATCH"])
+@app.api_route("/api/admin/users/{user_id}", methods=["PUT", "PATCH"], tags=["Admin — Users"])
 async def admin_update_user(
     user_id: int,
     request: Request,
@@ -1461,7 +1521,7 @@ async def admin_update_user(
     return send_success({"user": pub, "data": pub}, f"User '{target.username}' updated.")
 
 
-@app.post("/api/admin/users/{user_id}/reset-password")
+@app.post("/api/admin/users/{user_id}/reset-password", tags=["Admin — Users"])
 async def admin_reset_user_password(
     user_id: int,
     request: Request,
@@ -1501,7 +1561,7 @@ async def admin_reset_user_password(
     )
 
 
-@app.delete("/api/admin/users/{user_id}")
+@app.delete("/api/admin/users/{user_id}", tags=["Admin — Users"])
 def admin_delete_user(
     user_id: int,
     mode: str = Query(default="soft"),
@@ -1568,7 +1628,7 @@ def admin_delete_user(
         )
 
 
-@app.get("/api/audit_logs")
+@app.get("/api/audit_logs", tags=["Activity & Audit Logs"])
 def list_audit_logs(
     search: str = Query(default=""),
     target_type: str = Query(default="all"),
@@ -1593,16 +1653,20 @@ def list_audit_logs(
     return send_success({"logs": items, "data": items})
 
 
-@app.get("/api/status")
+@app.get("/api/status", tags=["System & Legacy"])
 def api_status():
-    """Health check endpoint."""
+    """Health check and API discovery endpoint."""
     return {
         "message": "FastAPI Project Tracker API is running",
+        "version": "1.0.2",
+        "docs": "/docs",
+        "manual": "/user_manual.html",
         "resources": [
             "/api/auth/login",
+            "/api/auth/logout",
+            "/api/auth/me",
             "/api/auth/change-password",
             "/api/admin/users",
-            "/api/users",
             "/api/projects",
             "/api/audit_logs",
             "/api/project_state",
@@ -1615,9 +1679,6 @@ def api_status():
             "/api/settings/homepage",
             "/api/admin/api_keys",
             "/api/gantt_schedule",
-            "/api/user_accounts",
-            "/users",
-            "/favorites",
         ],
         "api_key_required_for_writes": bool(get_configured_api_key()),
     }
@@ -1819,8 +1880,8 @@ def _upsert_project(db: Session, project_id: str, project_data: Dict[str, Any]) 
                     )
 
 
-@app.get("/api/project_state")
-@app.get("/api/project_state.php")
+@app.get("/api/project_state", tags=["Projects"])
+@app.get("/api/project_state.php", include_in_schema=False)
 def get_project_state(db: Session = Depends(get_db)):
     try:
         state = _load_full_state(db)
@@ -1829,10 +1890,10 @@ def get_project_state(db: Session = Depends(get_db)):
         return error_response(500, f"Failed to load project state: {e}")
 
 
-@app.post("/api/project_state")
-@app.put("/api/project_state")
-@app.post("/api/project_state.php")
-@app.put("/api/project_state.php")
+@app.post("/api/project_state", tags=["Projects"])
+@app.put("/api/project_state", tags=["Projects"])
+@app.post("/api/project_state.php", include_in_schema=False)
+@app.put("/api/project_state.php", include_in_schema=False)
 async def save_project_state(
     request: Request,
     db: Session = Depends(get_db),
@@ -1880,8 +1941,8 @@ async def save_project_state(
 
 
 # --- Update Logs ---
-@app.get("/api/update_logs")
-@app.get("/api/update_logs.php")
+@app.get("/api/update_logs", tags=["Activity & Audit Logs"])
+@app.get("/api/update_logs.php", include_in_schema=False)
 def get_update_logs(db: Session = Depends(get_db)):
     try:
         rows = (
@@ -1918,8 +1979,8 @@ def get_update_logs(db: Session = Depends(get_db)):
         return error_response(500, f"Failed to load update logs: {e}")
 
 
-@app.post("/api/update_logs")
-@app.post("/api/update_logs.php")
+@app.post("/api/update_logs", tags=["Activity & Audit Logs"])
+@app.post("/api/update_logs.php", include_in_schema=False)
 async def create_update_log(
     request: Request,
     db: Session = Depends(get_db),
@@ -1954,8 +2015,8 @@ async def create_update_log(
 
 
 # --- Completed Projects ---
-@app.get("/api/completed_projects")
-@app.get("/api/completed_projects.php")
+@app.get("/api/completed_projects", tags=["Projects"])
+@app.get("/api/completed_projects.php", include_in_schema=False)
 def get_completed_projects(db: Session = Depends(get_db)):
     try:
         projects = db.query(Project).order_by(Project.title).all()
@@ -2012,8 +2073,8 @@ def get_completed_projects(db: Session = Depends(get_db)):
 
 
 # --- Delete Project ---
-@app.get("/api/delete_project")
-@app.get("/api/delete_project.php")
+@app.get("/api/delete_project", tags=["Projects"])
+@app.get("/api/delete_project.php", include_in_schema=False)
 def list_projects_for_delete(db: Session = Depends(get_db)):
     try:
         active_row = db.query(ActiveProject).filter(ActiveProject.singleton == 1).first()
@@ -2034,8 +2095,8 @@ def list_projects_for_delete(db: Session = Depends(get_db)):
         return error_response(500, f"Failed to list projects: {e}")
 
 
-@app.delete("/api/delete_project")
-@app.delete("/api/delete_project.php")
+@app.delete("/api/delete_project", tags=["Projects"])
+@app.delete("/api/delete_project.php", include_in_schema=False)
 def delete_single_project(
     id: str = Query(default=""),
     db: Session = Depends(get_db),
@@ -2099,8 +2160,8 @@ def get_valid_section_keys(db: Session) -> set:
     return VALID_SECTIONS | get_custom_section_keys(db)
 
 
-@app.get("/api/manage_subitems")
-@app.get("/api/manage_subitems.php")
+@app.get("/api/manage_subitems", tags=["Disciplines & Custom Sections"])
+@app.get("/api/manage_subitems.php", include_in_schema=False)
 def get_manage_subitems(
     section: str = Query(default=""),
     db: Session = Depends(get_db),
@@ -2163,8 +2224,8 @@ def get_manage_subitems(
     )
 
 
-@app.post("/api/manage_subitems")
-@app.post("/api/manage_subitems.php")
+@app.post("/api/manage_subitems", tags=["Disciplines & Custom Sections"])
+@app.post("/api/manage_subitems.php", include_in_schema=False)
 async def update_manage_subitems(
     request: Request,
     section: str = Query(default=""),
@@ -2288,8 +2349,8 @@ def _build_js_items(items: List[Dict[str, Any]]) -> str:
     return "\n" + "\n".join(lines) + "\n      "
 
 
-@app.post("/api/modify_section_defs")
-@app.post("/api/modify_section_defs.php")
+@app.post("/api/modify_section_defs", tags=["Disciplines & Custom Sections"])
+@app.post("/api/modify_section_defs.php", include_in_schema=False)
 async def modify_section_defs(
     request: Request,
     db: Session = Depends(get_db),
@@ -2499,7 +2560,7 @@ def _can_manage_custom_section(user: UserAccount, row: CustomSection) -> bool:
     return user.role == "admin" or (row.created_by or "").lower() == (user.username or "").lower()
 
 
-@app.get("/api/custom_sections")
+@app.get("/api/custom_sections", tags=["Disciplines & Custom Sections"])
 def list_custom_sections(db: Session = Depends(get_db)):
     """List user-defined sections (public, like /api/project_state)."""
     rows = db.query(CustomSection).order_by(CustomSection.created_at, CustomSection.key).all()
@@ -2507,7 +2568,7 @@ def list_custom_sections(db: Session = Depends(get_db)):
     return send_success({"data": data, "sections": data})
 
 
-@app.post("/api/custom_sections", status_code=201)
+@app.post("/api/custom_sections", status_code=201, tags=["Disciplines & Custom Sections"])
 async def create_custom_section(
     request: Request,
     db: Session = Depends(get_db),
@@ -2548,7 +2609,7 @@ async def create_custom_section(
     )
 
 
-@app.api_route("/api/custom_sections/{section_key}", methods=["PUT", "PATCH"])
+@app.api_route("/api/custom_sections/{section_key}", methods=["PUT", "PATCH"], tags=["Disciplines & Custom Sections"])
 async def update_custom_section(
     section_key: str,
     request: Request,
@@ -2625,7 +2686,7 @@ def _verify_admin_approval(db: Session, requester: UserAccount, body: Any) -> Us
     return admin
 
 
-@app.delete("/api/custom_sections/{section_key}")
+@app.delete("/api/custom_sections/{section_key}", tags=["Disciplines & Custom Sections"])
 async def delete_custom_section(
     section_key: str,
     request: Request,
@@ -2714,7 +2775,7 @@ def _get_api_key_or_404(db: Session, key_id: int) -> ApiKey:
     return row
 
 
-@app.get("/api/admin/api_keys")
+@app.get("/api/admin/api_keys", tags=["Admin — API Keys & Settings"])
 def list_api_keys(
     db: Session = Depends(get_db),
     _admin: UserAccount = Depends(require_admin),
@@ -2725,7 +2786,7 @@ def list_api_keys(
     return send_success(_api_keys_payload(db))
 
 
-@app.post("/api/admin/api_keys", status_code=201)
+@app.post("/api/admin/api_keys", status_code=201, tags=["Admin — API Keys & Settings"])
 async def create_api_key(
     request: Request,
     db: Session = Depends(get_db),
@@ -2783,7 +2844,7 @@ async def create_api_key(
     )
 
 
-@app.patch("/api/admin/api_keys/{key_id}")
+@app.patch("/api/admin/api_keys/{key_id}", tags=["Admin — API Keys & Settings"])
 async def update_api_key(
     key_id: int,
     request: Request,
@@ -2828,7 +2889,7 @@ async def update_api_key(
     return send_success(payload, message)
 
 
-@app.delete("/api/admin/api_keys/{key_id}")
+@app.delete("/api/admin/api_keys/{key_id}", tags=["Admin — API Keys & Settings"])
 def delete_api_key(
     key_id: int,
     db: Session = Depends(get_db),
@@ -2849,7 +2910,7 @@ def delete_api_key(
     return send_success(_api_keys_payload(db), f"API key '{name}' deleted.")
 
 
-@app.post("/api/admin/api_keys/rotate_env")
+@app.post("/api/admin/api_keys/rotate_env", tags=["Admin — API Keys & Settings"])
 async def rotate_env_api_key(
     request: Request,
     db: Session = Depends(get_db),
@@ -2904,14 +2965,14 @@ def is_homepage_visible() -> bool:
         db.close()
 
 
-@app.get("/api/settings/homepage")
+@app.get("/api/settings/homepage", tags=["Admin — API Keys & Settings"])
 def get_homepage_setting(db: Session = Depends(get_db)):
     """Public: whether index.html (the public homepage) is shown or redirects to login."""
     state = _homepage_setting(db)
     return send_success({"data": state, **state})
 
 
-@app.put("/api/settings/homepage")
+@app.put("/api/settings/homepage", tags=["Admin — API Keys & Settings"])
 async def update_homepage_setting(
     request: Request,
     db: Session = Depends(get_db),
@@ -2949,7 +3010,7 @@ async def update_homepage_setting(
 VALID_PROJECT_STATUSES = {"not_started", "in_progress", "on_hold", "completed"}
 
 
-@app.get("/api/projects")
+@app.get("/api/projects", tags=["Projects"])
 def list_projects_filtered(
     search: str = Query(default=""),
     status: str = Query(default="all"),
@@ -2981,7 +3042,7 @@ def list_projects_filtered(
     )
 
 
-@app.post("/api/projects", status_code=201)
+@app.post("/api/projects", status_code=201, tags=["Projects"])
 async def create_single_project(
     request: Request,
     db: Session = Depends(get_db),
@@ -3058,7 +3119,7 @@ async def create_single_project(
     )
 
 
-@app.api_route("/api/projects/{project_id}", methods=["PUT", "PATCH"])
+@app.api_route("/api/projects/{project_id}", methods=["PUT", "PATCH"], tags=["Projects"])
 async def update_single_project(
     project_id: str,
     request: Request,
@@ -3144,7 +3205,7 @@ async def update_single_project(
     )
 
 
-@app.delete("/api/projects/{project_id}")
+@app.delete("/api/projects/{project_id}", tags=["Projects"])
 def delete_project_by_path(
     project_id: str,
     db: Session = Depends(get_db),
@@ -3237,13 +3298,14 @@ def _serialize_schedule(sched: GanttSchedule, include_details: bool = True) -> D
     return data
 
 
-@app.get("/api/gantt_schedule")
-@app.get("/api/gantt_schedule.php")
+@app.get("/api/gantt_schedule", tags=["Gantt Schedules"])
+@app.get("/api/gantt_schedule.php", include_in_schema=False)
 def get_gantt_schedule(
-    id: Optional[int] = Query(default=None),
-    project_id: Optional[str] = Query(default=None),
+    id: Optional[int] = Query(default=None, description="Fetch a specific schedule by ID, including tasks (`items`) and workload `distribution`."),
+    project_id: Optional[str] = Query(default=None, description="List saved schedules (newest first) for a given project ID."),
     db: Session = Depends(get_db),
 ):
+    """Fetch Gantt schedules by `?project_id` (summary list) or `?id` (full schedule with items and distribution). Used by Gantt Studio (`/gantt_studio.html`) and Proposed vs. Actual comparison (`/gantt_chart.html`)."""
     if id is not None:
         sched = db.get(GanttSchedule, id)
         if not sched:
@@ -3264,13 +3326,14 @@ def get_gantt_schedule(
     return error_response(400, "Provide ?project_id or ?id parameter.")
 
 
-@app.post("/api/gantt_schedule")
-@app.post("/api/gantt_schedule.php")
+@app.post("/api/gantt_schedule", tags=["Gantt Schedules"])
+@app.post("/api/gantt_schedule.php", include_in_schema=False)
 async def create_gantt_schedule(
     request: Request,
     db: Session = Depends(get_db),
     current_user: UserAccount = Depends(require_current_user),
 ):
+    """Create a new proposed Gantt schedule with task items and work distribution."""
     body = await get_json_body(request)
     if not isinstance(body, dict) or not body.get("project_id"):
         return error_response(400, "project_id is required.")
@@ -3350,13 +3413,14 @@ async def create_gantt_schedule(
         return error_response(500, f"Failed to create schedule: {e}")
 
 
-@app.put("/api/gantt_schedule")
-@app.put("/api/gantt_schedule.php")
+@app.put("/api/gantt_schedule", tags=["Gantt Schedules"])
+@app.put("/api/gantt_schedule.php", include_in_schema=False)
 async def update_gantt_schedule(
     request: Request,
     db: Session = Depends(get_db),
     current_user: UserAccount = Depends(require_current_user),
 ):
+    """Replace an existing Gantt schedule's metadata, task items, and work distribution."""
     body = await get_json_body(request)
     if not isinstance(body, dict) or not body.get("id"):
         return error_response(400, "Schedule id is required.")
@@ -3438,7 +3502,7 @@ async def update_gantt_schedule(
         return error_response(500, f"Failed to update schedule: {e}")
 
 
-@app.patch("/api/gantt_schedule/{schedule_id}/tasks/{task_id}")
+@app.patch("/api/gantt_schedule/{schedule_id}/tasks/{task_id}", tags=["Gantt Schedules"])
 async def patch_gantt_task(
     schedule_id: int,
     task_id: int,
@@ -3512,13 +3576,14 @@ async def patch_gantt_task(
     )
 
 
-@app.delete("/api/gantt_schedule")
-@app.delete("/api/gantt_schedule.php")
+@app.delete("/api/gantt_schedule", tags=["Gantt Schedules"])
+@app.delete("/api/gantt_schedule.php", include_in_schema=False)
 def delete_gantt_schedule(
-    id: Optional[int] = Query(default=None),
+    id: Optional[int] = Query(default=None, description="ID of the Gantt schedule to delete."),
     db: Session = Depends(get_db),
     current_user: UserAccount = Depends(require_current_user),
 ):
+    """Delete a Gantt schedule and its child tasks/distribution by `?id`."""
     if id is None:
         return error_response(400, "Schedule id is required.")
     try:
@@ -3540,13 +3605,14 @@ def delete_gantt_schedule(
         return error_response(500, f"Delete failed: {e}")
 
 
-# --- User Accounts ---
-@app.get("/api/user_accounts")
-@app.get("/api/user_accounts.php")
+# --- User Accounts (Legacy / Deprecated) ---
+@app.get("/api/user_accounts", tags=["System & Legacy"], deprecated=True)
+@app.get("/api/user_accounts.php", include_in_schema=False)
 def get_user_accounts(
     db: Session = Depends(get_db),
     _admin: UserAccount = Depends(require_admin),
 ):
+    """**Deprecated.** Legacy endpoint previously used by the removed `/saved_user_accounts.html` page. Use `GET /api/admin/users` instead."""
     try:
         rows = db.query(UserAccount).order_by(UserAccount.id).all()
         accounts = [
@@ -3558,13 +3624,14 @@ def get_user_accounts(
         return error_response(500, f"Failed to load accounts: {e}")
 
 
-@app.post("/api/user_accounts")
-@app.post("/api/user_accounts.php")
+@app.post("/api/user_accounts", tags=["System & Legacy"], deprecated=True)
+@app.post("/api/user_accounts.php", include_in_schema=False)
 async def save_user_accounts(
     request: Request,
     db: Session = Depends(get_db),
     _admin: UserAccount = Depends(require_admin),
 ):
+    """**Deprecated.** Legacy bulk-overwrite endpoint previously used by the removed `/saved_user_accounts.html` page. Use `/api/admin/users` CRUD endpoints instead."""
     body = await get_json_body(request)
     if isinstance(body, dict) and isinstance(body.get("accounts"), list):
         body = body["accounts"]
@@ -3594,7 +3661,7 @@ async def save_user_accounts(
 # 7. ORIGINAL REST API ROUTES (/users & /favorites)
 # =============================================================================
 
-@app.get("/users")
+@app.get("/users", tags=["System & Legacy"])
 def get_users(
     db: Session = Depends(get_db),
     _key: str = Depends(require_api_key),
@@ -3603,7 +3670,7 @@ def get_users(
     return [u.to_dict() for u in users]
 
 
-@app.get("/users/{user_id}")
+@app.get("/users/{user_id}", tags=["System & Legacy"])
 def get_user(user_id: int, db: Session = Depends(get_db)):
     user = db.get(User, user_id)
     if not user:
@@ -3611,7 +3678,7 @@ def get_user(user_id: int, db: Session = Depends(get_db)):
     return user.to_dict()
 
 
-@app.post("/users", status_code=201)
+@app.post("/users", status_code=201, tags=["System & Legacy"])
 async def create_user(
     request: Request,
     response: Response,
@@ -3627,7 +3694,7 @@ async def create_user(
     return user.to_dict()
 
 
-@app.put("/users/{user_id}")
+@app.put("/users/{user_id}", tags=["System & Legacy"])
 async def replace_user(
     user_id: int,
     request: Request,
@@ -3644,7 +3711,7 @@ async def replace_user(
     return user.to_dict()
 
 
-@app.patch("/users/{user_id}")
+@app.patch("/users/{user_id}", tags=["System & Legacy"])
 async def update_user(
     user_id: int,
     request: Request,
@@ -3661,7 +3728,7 @@ async def update_user(
     return user.to_dict()
 
 
-@app.delete("/users/{user_id}", status_code=204)
+@app.delete("/users/{user_id}", status_code=204, tags=["System & Legacy"])
 def delete_user(
     user_id: int,
     db: Session = Depends(get_db),
@@ -3675,7 +3742,7 @@ def delete_user(
     return Response(status_code=204)
 
 
-@app.delete("/users")
+@app.delete("/users", tags=["System & Legacy"])
 def delete_all_users(
     db: Session = Depends(get_db),
     _key: str = Depends(require_api_key),
@@ -3686,7 +3753,7 @@ def delete_all_users(
     return {"message": f"Deleted {deleted} users and all their favorites"}
 
 
-@app.get("/users/{user_id}/favorites")
+@app.get("/users/{user_id}/favorites", tags=["System & Legacy"])
 def get_user_favorites(user_id: int, db: Session = Depends(get_db)):
     user = db.get(User, user_id)
     if not user:
@@ -3694,7 +3761,7 @@ def get_user_favorites(user_id: int, db: Session = Depends(get_db)):
     return [fav.to_dict() for fav in user.favorites]
 
 
-@app.get("/favorites")
+@app.get("/favorites", tags=["System & Legacy"])
 def get_favorites(
     user_id: Optional[int] = Query(default=None),
     db: Session = Depends(get_db),
@@ -3705,7 +3772,7 @@ def get_favorites(
     return [fav.to_dict() for fav in query.all()]
 
 
-@app.get("/favorites/{favorite_id}")
+@app.get("/favorites/{favorite_id}", tags=["System & Legacy"])
 def get_favorite(favorite_id: int, db: Session = Depends(get_db)):
     fav = db.get(Favorite, favorite_id)
     if not fav:
@@ -3713,7 +3780,7 @@ def get_favorite(favorite_id: int, db: Session = Depends(get_db)):
     return fav.to_dict()
 
 
-@app.post("/favorites", status_code=201)
+@app.post("/favorites", status_code=201, tags=["System & Legacy"])
 async def create_favorite(
     request: Request,
     response: Response,
@@ -3731,7 +3798,7 @@ async def create_favorite(
     return fav.to_dict()
 
 
-@app.put("/favorites/{favorite_id}")
+@app.put("/favorites/{favorite_id}", tags=["System & Legacy"])
 async def replace_favorite(
     favorite_id: int,
     request: Request,
@@ -3752,7 +3819,7 @@ async def replace_favorite(
     return fav.to_dict()
 
 
-@app.patch("/favorites/{favorite_id}")
+@app.patch("/favorites/{favorite_id}", tags=["System & Legacy"])
 async def update_favorite(
     favorite_id: int,
     request: Request,
@@ -3771,7 +3838,7 @@ async def update_favorite(
     return fav.to_dict()
 
 
-@app.delete("/favorites/{favorite_id}", status_code=204)
+@app.delete("/favorites/{favorite_id}", status_code=204, tags=["System & Legacy"])
 def delete_favorite(
     favorite_id: int,
     db: Session = Depends(get_db),
@@ -3785,7 +3852,7 @@ def delete_favorite(
     return Response(status_code=204)
 
 
-@app.delete("/favorites")
+@app.delete("/favorites", tags=["System & Legacy"])
 def delete_all_favorites(
     db: Session = Depends(get_db),
     _key: str = Depends(require_api_key),
@@ -3799,7 +3866,7 @@ def delete_all_favorites(
 # 8. FRONTEND STATIC FILES & PAGE SERVING
 # =============================================================================
 
-@app.get("/")
+@app.get("/", include_in_schema=False)
 def serve_root(request: Request):
     """Serve frontend/index.html for browsers, or API status if no index.html exists."""
     index_file = FRONTEND_DIR / "index.html"
@@ -3818,7 +3885,7 @@ def serve_root(request: Request):
     return api_status()
 
 
-@app.get("/{page_name}.html")
+@app.get("/{page_name}.html", include_in_schema=False)
 def serve_html_page(page_name: str):
     """Serve frontend HTML pages with no-cache headers so query-string URLs like login.html?redirect=user_index.html never serve stale cached HTML."""
     safe_name = Path(page_name).name
@@ -3841,7 +3908,7 @@ def serve_html_page(page_name: str):
     )
 
 
-@app.get("/state.js")
+@app.get("/state.js", include_in_schema=False)
 def serve_state_js():
     """Serve frontend/state.js with no-cache headers."""
     js_file = FRONTEND_DIR / "state.js"
@@ -3858,7 +3925,7 @@ def serve_state_js():
     )
 
 
-@app.get("/{page_name}.php")
+@app.get("/{page_name}.php", include_in_schema=False)
 def redirect_legacy_php(page_name: str, request: Request):
     """Redirect any legacy .php page links to .html."""
     if page_name == "firebase_login":

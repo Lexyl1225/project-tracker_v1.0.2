@@ -26,6 +26,7 @@
     chevronLeft: '<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>',
     chevronDown: '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>',
     menu: '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+    helpCircle: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
   };
 
   /**
@@ -390,12 +391,16 @@
             ${ICONS.shield}
             <span class="pt-sb-link-label">Admin Console</span>
           </a>
-          <a class="pt-sb-link ${isActive('saved_user_accounts.html') ? 'is-active' : ''}" href="saved_user_accounts.html" data-tooltip="Saved Accounts">
-            ${ICONS.users}
-            <span class="pt-sb-link-label">Saved Accounts</span>
-          </a>
         </div>
         ` : ''}
+
+        <div class="pt-sb-group">
+          <div class="pt-sb-group-label">Support</div>
+          <a class="pt-sb-link ${isActive('user_manual.html') ? 'is-active' : ''}" href="user_manual.html" data-tooltip="Help & User Manual">
+            ${ICONS.helpCircle}
+            <span class="pt-sb-link-label">Help &amp; Manual</span>
+          </a>
+        </div>
       </nav>
 
       <div class="pt-sb-footer">

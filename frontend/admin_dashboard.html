@@ -319,13 +319,22 @@
     .badge {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 5px;
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 0.75rem;
       font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
       text-transform: uppercase;
       letter-spacing: 0.3px;
+    }
+
+    .badge-role {
+      min-width: 104px;
+      height: 26px;
+      padding: 0 11px;
     }
 
     .badge-admin {
@@ -580,7 +589,8 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 24px 16px;
+      overflow-y: auto;
       z-index: 9995;
     }
 
@@ -589,6 +599,8 @@
     }
 
     .modal-card {
+      position: relative;
+      margin: auto;
       background: #0f172a;
       border: 1px solid var(--border-strong);
       border-radius: 18px;
@@ -596,6 +608,51 @@
       max-width: 480px;
       padding: 24px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-top-toast {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: left;
+      gap: 9px;
+      width: 100%;
+      margin: 0 auto 14px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(185, 28, 28, 0.96), rgba(225, 29, 72, 0.96));
+      border: 1px solid rgba(254, 202, 202, 0.42);
+      color: #fff1f2;
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1.4;
+      box-shadow: 0 10px 26px rgba(2, 6, 23, 0.45), 0 0 18px rgba(244, 63, 94, 0.22);
+      animation: modalToastIn 0.2s ease both;
+    }
+
+    .modal-top-toast.visible {
+      display: flex;
+    }
+
+    @keyframes modalToastIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-top-toast svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .form-field input.input-invalid {
+      border-color: #f43f5e !important;
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.2) !important;
     }
 
     .modal-header {
@@ -998,16 +1055,20 @@
   </div>
 
   <!-- MODAL 1: CREATE / EDIT USER -->
-  <div class="modal-backdrop" id="userModal" role="dialog" aria-modal="true">
+  <div class="modal-backdrop" id="userModal" role="dialog" aria-modal="true" data-locked="true">
     <div class="modal-card">
+      <div class="modal-top-toast" id="userModalToast" role="alert" aria-live="assertive">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="userModalToastText"></span>
+      </div>
       <div class="modal-header">
         <h3 id="userModalTitle">Create New User</h3>
         <button type="button" class="modal-close" data-close="userModal">&times;</button>
       </div>
-      <form id="userForm" class="form-grid" autocomplete="off">
+      <form id="userForm" class="form-grid" autocomplete="off" novalidate>
         <input type="hidden" id="editUserId" />
         <div class="form-field">
-          <label for="formUsername">Username *</label>
+          <label for="formUsername">Username * <span style="font-weight:400;color:var(--muted);">(3–50 characters)</span></label>
           <input type="text" id="formUsername" required placeholder="e.g. jsmith" />
         </div>
         <div class="form-field">
@@ -1648,7 +1709,13 @@
 
       // Modal Helpers
       const openModal = (id) => document.getElementById(id)?.classList.add('open');
-      const closeModal = (id) => document.getElementById(id)?.classList.remove('open');
+      const closeModal = (id) => {
+        document.getElementById(id)?.classList.remove('open');
+        if (id === 'userModal') {
+          document.getElementById('userModalToast')?.classList.remove('visible');
+          document.getElementById('formPassword')?.classList.remove('input-invalid');
+        }
+      };
 
       document.querySelectorAll('[data-close]').forEach((btn) => {
         btn.addEventListener('click', () => closeModal(btn.dataset.close));
@@ -1726,7 +1793,7 @@
                   </div>
                 </td>
                 <td>
-                  <span class="badge ${isRoleAdmin ? 'badge-admin' : 'badge-regular'}">
+                  <span class="badge badge-role ${isRoleAdmin ? 'badge-admin' : 'badge-regular'}">
                     ${isRoleAdmin ? '🛡️ Admin' : '👷 Regular'}
                   </span>
                 </td>
@@ -1756,8 +1823,52 @@
       document.getElementById('userStatusFilter').addEventListener('change', loadUsers);
       document.getElementById('refreshUsersBtn').addEventListener('click', loadUsers);
 
+      // User Modal Center-Top Toast Helpers
+      let userModalToastTimer = null;
+      const clearInvalidFields = () => {
+        ['formUsername', 'formFullName', 'formEmail', 'formPassword'].forEach((id) => {
+          document.getElementById(id)?.classList.remove('input-invalid');
+        });
+      };
+
+      const hideUserModalToast = () => {
+        clearTimeout(userModalToastTimer);
+        const toast = document.getElementById('userModalToast');
+        if (toast) toast.classList.remove('visible');
+        clearInvalidFields();
+      };
+
+      const showUserModalToast = (message, fieldId = null) => {
+        const toast = document.getElementById('userModalToast');
+        const textEl = document.getElementById('userModalToastText');
+        clearInvalidFields();
+        if (!toast || !textEl) {
+          showToast(message, 'error');
+          return;
+        }
+        textEl.textContent = message;
+        toast.classList.add('visible');
+        toast.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        if (fieldId) {
+          const el = document.getElementById(fieldId);
+          if (el) {
+            el.classList.add('input-invalid');
+            el.focus();
+          }
+        }
+        clearTimeout(userModalToastTimer);
+        userModalToastTimer = setTimeout(() => {
+          toast.classList.remove('visible');
+        }, 5500);
+      };
+
+      ['formUsername', 'formFullName', 'formEmail', 'formPassword'].forEach((id) => {
+        document.getElementById(id)?.addEventListener('input', hideUserModalToast);
+      });
+
       // Open Create User Modal
       document.getElementById('openCreateUserBtn').addEventListener('click', () => {
+        hideUserModalToast();
         document.getElementById('userModalTitle').textContent = 'Create New User Account';
         document.getElementById('editUserId').value = '';
         document.getElementById('userForm').reset();
@@ -1769,6 +1880,7 @@
 
       document.getElementById('genCreatePwdBtn').addEventListener('click', () => {
         document.getElementById('formPassword').value = randomStrongPassword();
+        hideUserModalToast();
       });
 
       document.getElementById('genResetPwdBtn').addEventListener('click', () => {
@@ -1782,6 +1894,7 @@
           const uid = Number(editBtn.dataset.editUser);
           const user = usersCache.find((x) => x.id === uid);
           if (!user) return;
+          hideUserModalToast();
           document.getElementById('userModalTitle').textContent = `Edit User @${user.username}`;
           document.getElementById('editUserId').value = String(user.id);
           document.getElementById('formUsername').value = user.username;
@@ -1837,14 +1950,48 @@
       // Submit Create / Edit User
       document.getElementById('userForm').addEventListener('submit', async (e) => {
         e.preventDefault();
+        hideUserModalToast();
         const editId = document.getElementById('editUserId').value;
-        const payload = {
-          username: document.getElementById('formUsername').value.trim(),
-          fullName: document.getElementById('formFullName').value.trim(),
-          email: document.getElementById('formEmail').value.trim(),
-          role: document.getElementById('formRole').value,
-          isActive: document.getElementById('formIsActive').checked,
-        };
+        const username = document.getElementById('formUsername').value.trim().replace(/\s+/g, ' ');
+        const fullName = document.getElementById('formFullName').value.trim();
+        const email = document.getElementById('formEmail').value.trim();
+        const role = document.getElementById('formRole').value;
+        const isActive = document.getElementById('formIsActive').checked;
+
+        if (!username) {
+          showUserModalToast('Username is required.', 'formUsername');
+          return;
+        }
+        if (!/^[a-zA-Z0-9_.\-@ ]{3,50}$/.test(username)) {
+          showUserModalToast('Username must be 3–50 characters (letters, numbers, spaces, _, ., -, @).', 'formUsername');
+          return;
+        }
+        if (!fullName) {
+          showUserModalToast('Full Name is required.', 'formFullName');
+          return;
+        }
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showUserModalToast('Please enter a valid email address (or leave Email blank).', 'formEmail');
+          return;
+        }
+
+        const payload = { username, fullName, email, role, isActive };
+
+        if (!editId) {
+          const pwd = document.getElementById('formPassword').value || '';
+          if (pwd.length < 6) {
+            showUserModalToast('Initial password must be at least 6 characters long.', 'formPassword');
+            return;
+          }
+          payload.password = pwd;
+        }
+
+        const saveBtn = document.getElementById('saveUserBtn');
+        const prevBtnText = saveBtn ? saveBtn.textContent : 'Save User';
+        if (saveBtn) {
+          saveBtn.disabled = true;
+          saveBtn.textContent = 'Saving…';
+        }
 
         try {
           if (editId) {
@@ -1854,17 +2001,30 @@
             });
             showToast(`User @${payload.username} updated successfully.`, 'success');
           } else {
-            payload.password = document.getElementById('formPassword').value;
             await apiFetch('admin/users', {
               method: 'POST',
               body: JSON.stringify(payload),
             });
             showToast(`User @${payload.username} created successfully.`, 'success');
           }
+          hideUserModalToast();
           closeModal('userModal');
           loadUsers();
         } catch (err) {
-          showToast(err.message || 'Failed to save user', 'error');
+          const msg = err.message || 'Failed to save user';
+          const targetField = /password/i.test(msg)
+            ? 'formPassword'
+            : /username/i.test(msg)
+            ? 'formUsername'
+            : /email/i.test(msg)
+            ? 'formEmail'
+            : null;
+          showUserModalToast(msg, targetField);
+        } finally {
+          if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.textContent = prevBtnText;
+          }
         }
       });
 
@@ -2149,7 +2309,7 @@
                 </td>
                 <td style="font-weight:700;">@${escapeHtml(log.actorUsername || 'System')}</td>
                 <td>
-                  <span class="badge ${log.actorRole === 'admin' ? 'badge-admin' : 'badge-regular'}">
+                  <span class="badge badge-role ${log.actorRole === 'admin' ? 'badge-admin' : 'badge-regular'}">
                     ${escapeHtml(log.actorRole || 'admin')}
                   </span>
                 </td>

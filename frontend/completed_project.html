@@ -548,6 +548,391 @@
       margin-top: 4px;
     }
 
+    /* Actual Gantt Chart Modal (In-page Viewer) */
+    .gantt-modal-backdrop {
+      align-items: flex-start;
+      overflow-y: auto;
+      padding: 24px 16px;
+    }
+
+    .gantt-modal-card {
+      max-width: 1220px;
+      width: 100%;
+      margin: auto;
+      gap: 18px;
+      background: linear-gradient(180deg, rgba(17, 27, 48, 0.98), rgba(11, 18, 34, 0.99));
+    }
+
+    .gantt-modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .gantt-modal-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      margin-bottom: 6px;
+    }
+
+    .gantt-modal-head h3 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .gantt-modal-sub {
+      margin: 4px 0 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .gantt-modal-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .gantt-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 780px) {
+      .gantt-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .gantt-kpi {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(8, 13, 25, 0.65);
+      border: 1px solid var(--border);
+      display: grid;
+      gap: 3px;
+    }
+
+    .gantt-kpi__label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .gantt-kpi__val {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .gantt-kpi__sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ag-scroll {
+      overflow-x: auto;
+      max-height: 58vh;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(8, 13, 25, 0.52);
+      padding: 12px 14px;
+    }
+
+    .ag-table {
+      min-width: 780px;
+      width: 100%;
+    }
+
+    .ag-header {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      align-items: center;
+      padding: 6px 0 8px;
+      border-bottom: 1px solid var(--border-strong);
+      margin-bottom: 6px;
+      position: sticky;
+      top: 0;
+      background: rgba(11, 18, 34, 0.98);
+      z-index: 10;
+    }
+
+    .ag-header .label-col {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      padding: 0 10px;
+    }
+
+    .ag-months {
+      display: flex;
+    }
+
+    .ag-month {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: center;
+      border-left: 1px solid rgba(148, 163, 184, 0.16);
+      padding: 2px 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ag-section {
+      margin-top: 10px;
+    }
+
+    .ag-section-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      background: rgba(17, 27, 48, 0.85);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+      margin-bottom: 3px;
+    }
+
+    .ag-section-head:hover {
+      border-color: rgba(56, 189, 248, 0.34);
+    }
+
+    .ag-section-head .arrow {
+      font-size: 0.68rem;
+      color: var(--accent);
+      transition: transform 0.2s ease;
+    }
+
+    .ag-section-head.collapsed .arrow {
+      transform: rotate(-90deg);
+    }
+
+    .ag-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .ag-section-title {
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    .ag-section-meta {
+      margin-left: auto;
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ag-items.collapsed {
+      display: none;
+    }
+
+    .ag-row {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      align-items: center;
+      min-height: 36px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+    }
+
+    .ag-row:hover {
+      background: rgba(56, 189, 248, 0.04);
+    }
+
+    .ag-row-label {
+      padding: 5px 10px;
+      min-width: 0;
+      display: grid;
+      gap: 1px;
+    }
+
+    .ag-row-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ag-row-dates {
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ag-bar-area {
+      position: relative;
+      height: 24px;
+      background-image: linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: 10% 100%;
+    }
+
+    .ag-bar {
+      position: absolute;
+      top: 4px;
+      height: 16px;
+      border-radius: 4px;
+      min-width: 7px;
+      box-shadow: 0 2px 8px rgba(2, 6, 23, 0.35);
+    }
+
+    .ag-bar:hover {
+      filter: brightness(1.12);
+      z-index: 40;
+    }
+
+    .ag-tooltip {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 6px 10px;
+      background: #0b1222;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: 0.72rem;
+      line-height: 1.45;
+      color: var(--text);
+      white-space: nowrap;
+      z-index: 120;
+      pointer-events: none;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .ag-bar:hover .ag-tooltip {
+      display: block;
+    }
+
+    .bar-electrical    { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .bar-architectural { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+    .bar-mechanical    { background: linear-gradient(90deg, #22c55e, #4ade80); }
+    .bar-plumbing      { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+    .bar-electronics   { background: linear-gradient(90deg, #f43f5e, #fb7185); }
+    .bar-general       { background: linear-gradient(90deg, #f97316, #fb923c); }
+    .bar-others        { background: linear-gradient(90deg, #0d9488, #2dd4bf); }
+
+    .ag-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 4px;
+    }
+
+    .ag-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .ag-legend-swatch {
+      width: 15px;
+      height: 9px;
+      border-radius: 3px;
+    }
+
+    /* When printing while the Actual Gantt modal is open, print ONLY the Actual Gantt Chart */
+    @media print {
+      body.printing-actual-gantt > header,
+      body.printing-actual-gantt > main,
+      body.printing-actual-gantt #statusChangeModal {
+        display: none !important;
+      }
+      body.printing-actual-gantt #actualGanttModal {
+        display: block !important;
+        visibility: visible !important;
+        height: auto !important;
+        overflow: visible !important;
+        position: static !important;
+        background: #fff !important;
+        padding: 0 !important;
+      }
+      body.printing-actual-gantt .gantt-modal-card {
+        max-width: 100% !important;
+        background: #fff !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        color: #0f172a !important;
+      }
+      body.printing-actual-gantt .gantt-modal-tools,
+      body.printing-actual-gantt .ag-tooltip {
+        display: none !important;
+      }
+      body.printing-actual-gantt .gantt-kpi,
+      body.printing-actual-gantt .ag-scroll,
+      body.printing-actual-gantt .ag-section-head {
+        background: #f8fafc !important;
+        border-color: #cbd5e1 !important;
+        color: #0f172a !important;
+      }
+      body.printing-actual-gantt .ag-scroll {
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      body.printing-actual-gantt .ag-table {
+        min-width: 0 !important;
+        width: 100% !important;
+      }
+      body.printing-actual-gantt .ag-header {
+        position: static !important;
+        background: #f1f5f9 !important;
+      }
+      body.printing-actual-gantt .ag-items.collapsed {
+        display: block !important;
+      }
+      body.printing-actual-gantt .gantt-modal-head h3,
+      body.printing-actual-gantt .gantt-kpi__val,
+      body.printing-actual-gantt .ag-section-title,
+      body.printing-actual-gantt .ag-row-title {
+        color: #0f172a !important;
+      }
+      body.printing-actual-gantt .gantt-modal-sub,
+      body.printing-actual-gantt .gantt-kpi__label,
+      body.printing-actual-gantt .gantt-kpi__sub,
+      body.printing-actual-gantt .ag-month,
+      body.printing-actual-gantt .ag-row-dates {
+        color: #475569 !important;
+      }
+    }
+
     @media print {
       @page { margin: 0; }
       body {
@@ -701,7 +1086,53 @@
     </div>
   </div>
 
+  <!-- Actual Gantt Chart Modal (In-page Viewer) -->
+  <div class="modal-backdrop gantt-modal-backdrop" id="actualGanttModal" role="dialog" aria-modal="true" aria-labelledby="actualGanttTitle">
+    <div class="modal-card gantt-modal-card">
+      <div class="gantt-modal-head">
+        <div>
+          <span class="gantt-modal-eyebrow">Actual Gantt Chart</span>
+          <h3 id="actualGanttTitle">Actual Execution Timeline</h3>
+          <p class="gantt-modal-sub" id="actualGanttSub">Actual timeline from first to final recorded site updates.</p>
+        </div>
+        <div class="gantt-modal-tools">
+          <button type="button" class="btn" id="agExpandAllBtn">Expand All</button>
+          <button type="button" class="btn" id="agCollapseAllBtn">Collapse All</button>
+          <button type="button" class="btn btn-primary" id="agPrintBtn">Print Chart</button>
+          <button type="button" class="modal-close" id="agCloseBtn" aria-label="Close">&times;</button>
+        </div>
+      </div>
+
+      <div class="gantt-kpi-row" id="agKpiRow">
+        <div class="gantt-kpi">
+          <span class="gantt-kpi__label">Overall Completeness</span>
+          <span class="gantt-kpi__val" id="agKpiPct">0%</span>
+          <span class="gantt-kpi__sub" id="agKpiStatus">Completed</span>
+        </div>
+        <div class="gantt-kpi">
+          <span class="gantt-kpi__label">Actual Period</span>
+          <span class="gantt-kpi__val" id="agKpiStart">—</span>
+          <span class="gantt-kpi__sub" id="agKpiEnd">to —</span>
+        </div>
+        <div class="gantt-kpi">
+          <span class="gantt-kpi__label">Days Consumed</span>
+          <span class="gantt-kpi__val" id="agKpiDays">—</span>
+          <span class="gantt-kpi__sub">First to last site update</span>
+        </div>
+        <div class="gantt-kpi">
+          <span class="gantt-kpi__label">Sub-items Tracked</span>
+          <span class="gantt-kpi__val" id="agKpiItems">0 / 0</span>
+          <span class="gantt-kpi__sub" id="agKpiUpdates">0 updates logged</span>
+        </div>
+      </div>
+
+      <div id="agChartHost"></div>
+      <div class="ag-legend" id="agLegend"></div>
+    </div>
+  </div>
+
   <script src="state.js"></script>
+  <script src="ui-shell.js?v=1"></script>
   <!-- Auth Guard -->
   <script>
     if (!window.ProjectData || !window.ProjectData.isAuthenticated()) {
@@ -877,9 +1308,9 @@
                   </button>
                 </div>
 
-                <a class="btn btn-gantt" href="gantt_chart.html?id=${encodeURIComponent(project.id)}">
+                <button type="button" class="btn btn-gantt" data-view-gantt="${escapeHtml(project.id)}">
                   📅 View Gantt Chart
-                </a>
+                </button>
               </div>
             </li>
           `;
@@ -1010,7 +1441,260 @@
         }
       });
 
+      // ──────────────────────────────────────────────────
+      // In-Page Actual Gantt Chart Modal (No Redirect)
+      // ──────────────────────────────────────────────────
+      const DAY_MS = 86400000;
+      const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const BUILTIN_BAR_META = {
+        electrical:    { cls: 'bar-electrical',    hex: '#fbbf24', label: 'Electrical' },
+        architectural: { cls: 'bar-architectural', hex: '#a78bfa', label: 'Architectural' },
+        mechanical:    { cls: 'bar-mechanical',    hex: '#4ade80', label: 'Mechanical' },
+        plumbing:      { cls: 'bar-plumbing',      hex: '#38bdf8', label: 'Plumbing' },
+        electronics:   { cls: 'bar-electronics',   hex: '#fb7185', label: 'Electronics' },
+        general:       { cls: 'bar-general',       hex: '#fb923c', label: 'General' },
+        others:        { cls: 'bar-others',        hex: '#2dd4bf', label: 'Others' },
+      };
+
+      let cachedUpdateLogs = null;
+      const agModal = document.getElementById('actualGanttModal');
+
+      const startOfDay = (ts) => { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); };
+      const fmtShort = (ts) => { const d = new Date(ts); return `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`; };
+      const normText = (v) => String(v || '').trim().toLowerCase().replace(/\s+section$/, '');
+      const pluralize = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+      const getBarMeta = (key, fallbackTitle) => {
+        if (BUILTIN_BAR_META[key]) return BUILTIN_BAR_META[key];
+        const def = SECTION_DEFS && SECTION_DEFS[key];
+        const col = window.ProjectData.getSectionColor ? window.ProjectData.getSectionColor(key) : { light: '#38bdf8' };
+        return {
+          cls: def && def.custom ? `bar-${key}` : 'bar-plumbing',
+          hex: col.light || col.solid || '#38bdf8',
+          label: (def && def.title) || fallbackTitle || key
+        };
+      };
+
+      const buildAxisTicks = (minTs, maxTs) => {
+        const spanDays = Math.max(1, (maxTs - minTs) / DAY_MS);
+        const ticks = [];
+        if (spanDays <= 35) {
+          const step = spanDays <= 10 ? 1 : spanDays <= 21 ? 2 : 4;
+          let cur = startOfDay(minTs);
+          while (cur < maxTs) {
+            const s = Math.max(cur, minTs);
+            const next = cur + step * DAY_MS;
+            const e = Math.min(next, maxTs);
+            const d = new Date(cur);
+            ticks.push({ start: s, end: e, label: `${MONTHS[d.getMonth()]} ${d.getDate()}` });
+            cur = next;
+          }
+          return ticks;
+        }
+        const cur = new Date(minTs);
+        cur.setDate(1); cur.setHours(0, 0, 0, 0);
+        const end = new Date(maxTs);
+        while (cur < end) {
+          const s = Math.max(cur.getTime(), minTs);
+          const next = new Date(cur.getFullYear(), cur.getMonth() + 1, 1);
+          const e = Math.min(next.getTime(), maxTs);
+          if (e > s) ticks.push({ start: s, end: e, label: `${MONTHS[cur.getMonth()]} ${cur.getFullYear()}` });
+          cur.setTime(next.getTime());
+        }
+        return ticks;
+      };
+
+      const closeActualGanttModal = () => {
+        agModal?.classList.remove('open');
+        document.body.classList.remove('printing-actual-gantt');
+      };
+
+      const openActualGanttModal = async (projectId) => {
+        const project = state?.projects?.[projectId];
+        if (!project || !agModal) return;
+
+        document.getElementById('actualGanttTitle').textContent = `${project.title} — Actual Gantt Chart`;
+        document.getElementById('actualGanttSub').textContent = 'Actual execution timeline derived from recorded site progress updates.';
+        document.getElementById('agChartHost').innerHTML = '<p class="empty">Loading actual timeline…</p>';
+        document.getElementById('agLegend').innerHTML = '';
+        agModal.classList.add('open');
+
+        try {
+          if (!Array.isArray(cachedUpdateLogs)) {
+            const res = await apiFetch('update_logs');
+            cachedUpdateLogs = Array.isArray(res.data) ? res.data : [];
+          }
+        } catch (err) {
+          cachedUpdateLogs = [];
+        }
+
+        const entries = cachedUpdateLogs
+          .filter((l) => l.project === project.title)
+          .map((l) => ({ ...l, ts: new Date(l.timestamp).getTime() }))
+          .filter((l) => !Number.isNaN(l.ts));
+
+        let projStart = entries.length ? Math.min(...entries.map((e) => e.ts)) : null;
+        let projEnd = entries.length ? Math.max(...entries.map((e) => e.ts)) : null;
+        const createdTs = project.createdAt ? new Date(project.createdAt).getTime() : null;
+        const updatedTs = project.lastUpdate ? new Date(project.lastUpdate).getTime() : Date.now();
+        if (projStart == null) {
+          projStart = (!Number.isNaN(createdTs) && createdTs) ? createdTs : (updatedTs - 14 * DAY_MS);
+          projEnd = Math.max(projStart, updatedTs);
+        }
+
+        const logsBySec = {};
+        entries.forEach((e) => {
+          const sNorm = normText(e.section);
+          if (!sNorm) return;
+          if (!logsBySec[sNorm]) logsBySec[sNorm] = { _sec: { start: e.ts, end: e.ts }, items: {} };
+          logsBySec[sNorm]._sec.start = Math.min(logsBySec[sNorm]._sec.start, e.ts);
+          logsBySec[sNorm]._sec.end = Math.max(logsBySec[sNorm]._sec.end, e.ts);
+          const iNorm = normText(e.item);
+          if (!iNorm) return;
+          if (!logsBySec[sNorm].items[iNorm]) logsBySec[sNorm].items[iNorm] = { start: e.ts, end: e.ts };
+          else {
+            logsBySec[sNorm].items[iNorm].start = Math.min(logsBySec[sNorm].items[iNorm].start, e.ts);
+            logsBySec[sNorm].items[iNorm].end = Math.max(logsBySec[sNorm].items[iNorm].end, e.ts);
+          }
+        });
+
+        const enabledKeys = getEnabledSections(project);
+        let minTs = Infinity;
+        let maxTs = -Infinity;
+        let totalItems = 0;
+        let doneItems = 0;
+
+        const sections = [];
+        enabledKeys.forEach((key) => {
+          const sec = project.sections && project.sections[key];
+          if (!sec || !Array.isArray(sec.items)) return;
+          const tracked = sec.items.filter((it) => it.tracked !== false);
+          if (!tracked.length) return;
+          const meta = getBarMeta(key, sec.title);
+          const bucket = logsBySec[normText(key)] || logsBySec[normText(meta.label)] || null;
+
+          const items = tracked.map((it) => {
+            totalItems += 1;
+            const pct = Math.max(0, Math.min(100, Math.round(Number(it.percent) || 0)));
+            if (pct >= 100) doneItems += 1;
+            const iLog = bucket && (bucket.items[normText(it.title)] || bucket.items[normText(it.id)]);
+            const sTs = startOfDay(iLog ? iLog.start : (bucket ? bucket._sec.start : projStart));
+            const eTs = startOfDay(iLog ? iLog.end : (bucket ? bucket._sec.end : projEnd));
+            minTs = Math.min(minTs, sTs);
+            maxTs = Math.max(maxTs, eTs + DAY_MS);
+            return {
+              title: it.title,
+              pct,
+              start: sTs,
+              end: eTs,
+              days: Math.max(1, Math.round((eTs - sTs) / DAY_MS) + 1)
+            };
+          });
+
+          sections.push({
+            key,
+            title: meta.label,
+            cls: meta.cls,
+            hex: meta.hex,
+            pct: getSectionPercent(sec),
+            items
+          });
+        });
+
+        const overallPct = computeOverallPercent(project);
+        const actualDays = Math.max(1, Math.round((startOfDay(projEnd) - startOfDay(projStart)) / DAY_MS) + 1);
+        document.getElementById('agKpiPct').textContent = `${overallPct}%`;
+        document.getElementById('agKpiStatus').textContent = STATUS_LABELS[project.status] || 'Completed';
+        document.getElementById('agKpiStart').textContent = fmtShort(projStart);
+        document.getElementById('agKpiEnd').textContent = `to ${fmtShort(projEnd)}`;
+        document.getElementById('agKpiDays').textContent = pluralize(actualDays, 'day');
+        document.getElementById('agKpiItems').textContent = `${doneItems} / ${totalItems}`;
+        document.getElementById('agKpiUpdates').textContent = `${pluralize(entries.length, 'site update')} logged`;
+
+        if (!sections.length) {
+          document.getElementById('agChartHost').innerHTML = '<p class="empty">No tracked discipline sub-items found for this project.</p>';
+          return;
+        }
+
+        if (maxTs - minTs < DAY_MS) maxTs = minTs + DAY_MS;
+        const span = maxTs - minTs;
+        const ticks = buildAxisTicks(minTs, maxTs);
+
+        let html = '<div class="ag-scroll"><div class="ag-table">';
+        html += '<div class="ag-header"><div class="label-col">Sub-item</div><div class="ag-months">';
+        ticks.forEach((t) => {
+          html += `<div class="ag-month" style="width:${((t.end - t.start) / span) * 100}%">${escapeHtml(t.label)}</div>`;
+        });
+        html += '</div></div>';
+
+        sections.forEach((sec, idx) => {
+          const secId = `ag-sec-${idx}`;
+          html += `<div class="ag-section">
+            <div class="ag-section-head" data-ag-target="${secId}">
+              <span class="arrow">&#9660;</span>
+              <span class="ag-dot" style="background:${sec.hex};"></span>
+              <span class="ag-section-title">${escapeHtml(sec.title)}</span>
+              <span class="ag-section-meta">${pluralize(sec.items.length, 'item')} · ${sec.pct}%</span>
+            </div>
+            <div class="ag-items" id="${secId}">`;
+          sec.items.forEach((it) => {
+            const left = Math.max(0, Math.min(100, ((it.start - minTs) / span) * 100));
+            const width = Math.max(1.2, Math.min(100 - left, (((it.end + DAY_MS) - it.start) / span) * 100));
+            const dateRange = `${fmtShort(it.start)} → ${fmtShort(it.end)}`;
+            html += `<div class="ag-row">
+              <div class="ag-row-label">
+                <span class="ag-row-title" title="${escapeHtml(it.title)}">${escapeHtml(it.title)}</span>
+                <span class="ag-row-dates">${escapeHtml(dateRange)} (${pluralize(it.days, 'day')})</span>
+              </div>
+              <div class="ag-bar-area">
+                <div class="ag-bar ${sec.cls}" style="left:${left}%;width:${width}%;">
+                  <div class="ag-tooltip"><strong>${escapeHtml(it.title)}</strong><br>${escapeHtml(dateRange)} · ${pluralize(it.days, 'day')} · ${it.pct}%</div>
+                </div>
+              </div>
+            </div>`;
+          });
+          html += '</div></div>';
+        });
+        html += '</div></div>';
+
+        const host = document.getElementById('agChartHost');
+        host.innerHTML = html;
+        host.querySelectorAll('[data-ag-target]').forEach((head) => {
+          head.addEventListener('click', () => {
+            const target = document.getElementById(head.getAttribute('data-ag-target'));
+            if (!target) return;
+            target.classList.toggle('collapsed');
+            head.classList.toggle('collapsed');
+          });
+        });
+
+        document.getElementById('agLegend').innerHTML = sections
+          .map((s) => `<span class="ag-legend-item"><span class="ag-legend-swatch ${s.cls}"></span><span>${escapeHtml(s.title)}</span></span>`)
+          .join('');
+      };
+
+      document.getElementById('agCloseBtn')?.addEventListener('click', closeActualGanttModal);
+      document.getElementById('agExpandAllBtn')?.addEventListener('click', () => {
+        agModal?.querySelectorAll('.ag-items.collapsed, .ag-section-head.collapsed').forEach((el) => el.classList.remove('collapsed'));
+      });
+      document.getElementById('agCollapseAllBtn')?.addEventListener('click', () => {
+        agModal?.querySelectorAll('.ag-items, .ag-section-head').forEach((el) => el.classList.add('collapsed'));
+      });
+      document.getElementById('agPrintBtn')?.addEventListener('click', () => {
+        document.body.classList.add('printing-actual-gantt');
+        window.print();
+        setTimeout(() => document.body.classList.remove('printing-actual-gantt'), 300);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && agModal?.classList.contains('open')) closeActualGanttModal();
+      });
+
       listEl.addEventListener('click', (e) => {
+        const ganttBtn = e.target.closest('[data-view-gantt]');
+        if (ganttBtn) {
+          openActualGanttModal(ganttBtn.getAttribute('data-view-gantt'));
+          return;
+        }
         const applyBtn = e.target.closest('[data-apply-status]');
         if (!applyBtn) return;
         const pid = applyBtn.getAttribute('data-apply-status');
@@ -1039,6 +1723,5 @@
       })();
     })();
   </script>
-  <script src=ui-shell.js?v=1></script>
 </body>
 </html>

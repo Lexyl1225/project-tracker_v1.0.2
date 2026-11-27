@@ -637,7 +637,11 @@
 
       if (primary) {
         primary.setItem(AUTH_KEY, 'granted');
-        if (apiKey) primary.setItem(API_KEY_STORAGE, apiKey);
+        if (apiKey) {
+          primary.setItem(API_KEY_STORAGE, apiKey);
+        } else {
+          primary.removeItem(API_KEY_STORAGE);
+        }
         if (token) primary.setItem(SESSION_TOKEN_KEY, token);
         primary.setItem(ACTIVE_USER_KEY, displayName);
         primary.setItem(USER_ROLE_KEY, role);
