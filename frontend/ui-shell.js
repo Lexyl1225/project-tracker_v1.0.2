@@ -486,7 +486,7 @@
       logoutBtn.addEventListener('click', () => {
         showPageLoader('Signing out', 'Ending your session…');
         if (PD.logout) PD.logout();
-        setTimeout(() => { global.location.href = 'login.html'; }, 160);
+        setTimeout(() => { global.location.replace('login.html'); }, 120);
       });
     }
 

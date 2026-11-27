@@ -1706,7 +1706,9 @@
         document.addEventListener('click', (event) => {
           const button = event.target.closest('button');
           if (!button) { return; }
+          if (button.closest('#ptSidebar, #ptMobileBar, #agyChangePwdModal')) { return; }
           if (ALLOWED_IDS.has(button.id)) { return; }
+          if (isAuthenticated()) { return; }
           event.preventDefault();
           event.stopImmediatePropagation();
           redirectToLogin();
@@ -2424,6 +2426,7 @@
   <script>
     (function () {
       const logoutBtn   = document.getElementById('logoutButton');
+      const signInBtn   = document.getElementById('topbarSignInBtn');
       const userWrap    = document.getElementById('topbarUser');
       const usernameEl  = document.getElementById('topbarUsername');
       const avatarEl    = document.getElementById('topbarAvatar');
@@ -2438,8 +2441,10 @@
           if (usernameEl) { usernameEl.textContent = name; }
           if (avatarEl)   { avatarEl.textContent   = getInitials(name); }
           if (userWrap)   { userWrap.removeAttribute('hidden'); }
+          if (signInBtn)  { signInBtn.setAttribute('hidden', ''); }
         } else {
           if (userWrap)   { userWrap.setAttribute('hidden', ''); }
+          if (signInBtn)  { signInBtn.removeAttribute('hidden'); }
           if (usernameEl) { usernameEl.textContent = ''; }
           if (avatarEl)   { avatarEl.textContent   = ''; }
         }
@@ -2450,7 +2455,7 @@
           if (window.ProjectData && window.ProjectData.logout) {
             window.ProjectData.logout();
           }
-          window.location.href = 'login.html';
+          window.location.replace('login.html');
         });
       }
 

@@ -675,6 +675,7 @@
       if (token || apiKey) {
         fetch('/api/auth/logout', {
           method: 'POST',
+          keepalive: true,
           headers: {
             'Content-Type': 'application/json',
             ...(apiKey ? { 'X-API-Key': apiKey } : {}),
