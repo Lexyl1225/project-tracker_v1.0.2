@@ -300,6 +300,29 @@
             </p>
           `.trim();
         }
+        if (entry.action === 'section-excluded') {
+          const section = entry.section || 'Section';
+          return `
+            <p class="log-message">
+              <span class="log-project">${project}</span> <span class="log-username">${username}</span> excluded <strong>${section}</strong> from project
+            </p>
+          `.trim();
+        }
+        if (entry.action === 'section-included') {
+          const section = entry.section || 'Section';
+          return `
+            <p class="log-message">
+              <span class="log-project">${project}</span> <span class="log-username">${username}</span> included <strong>${section}</strong> in project
+            </p>
+          `.trim();
+        }
+        if (entry.action === 'sections-reset') {
+          return `
+            <p class="log-message">
+              <span class="log-project">${project}</span> <span class="log-username">${username}</span> included all disciplines in project
+            </p>
+          `.trim();
+        }
         const section = entry.section || 'Section';
         const item = entry.item || 'Tracked Sub-item';
         return `
