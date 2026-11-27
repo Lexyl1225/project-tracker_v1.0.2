@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/x-icon" href="images/tomshead.ico">
+  <title>User Manual &amp; Help Center — Project Tracker</title>
+  <link rel="stylesheet" href="ui-shell.css?v=1" />
+  <style>
+    .doc-wrap {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 28px 32px 72px;
+      display: grid;
+      gap: 24px;
+    }
+
+    /* ── Hero Header ── */
+    .doc-hero {
+      position: relative;
+      overflow: hidden;
+      padding: 28px 30px;
+      border-radius: var(--pt-radius-lg);
+      background: linear-gradient(135deg, rgba(22, 35, 61, 0.78) 0%, rgba(13, 21, 38, 0.96) 100%);
+      border: 1px solid var(--pt-border);
+      box-shadow: var(--pt-shadow);
+      display: grid;
+      gap: 18px;
+    }
+    .doc-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2.5px;
+      background: linear-gradient(90deg, var(--pt-accent), var(--pt-indigo), transparent 85%);
+    }
+    .doc-hero__top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .doc-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--pt-accent);
+      margin-bottom: 6px;
+    }
+    .doc-version {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      color: #7dd3fc;
+      font-family: var(--pt-mono);
+      font-size: 0.68rem;
+    }
+    .doc-hero h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--pt-text);
+      line-height: 1.18;
+    }
+    .doc-hero p {
+      margin: 8px 0 0;
+      max-width: 720px;
+      color: var(--pt-muted);
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+    .doc-hero__actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Search & Role Filter Strip */
+    .doc-searchbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 14px;
+      border-top: 1px solid var(--pt-border);
+    }
+    .search-box {
+      position: relative;
+      flex: 1 1 300px;
+      max-width: 480px;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      stroke: var(--pt-muted);
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+    .search-box .input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      font-size: 0.88rem;
+    }
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .pill-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--pt-border);
+      background: rgba(8, 13, 25, 0.72);
+      color: var(--pt-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pill-btn:hover { color: var(--pt-text); border-color: var(--pt-border-strong); }
+    .pill-btn.is-active {
+      background: rgba(56, 189, 248, 0.16);
+      color: #e0f2fe;
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--pt-border-strong);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--pt-text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    .btn:hover {
+      border-color: var(--pt-border-accent);
+      background: var(--pt-surface-2);
+      transform: translateY(-1px);
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--pt-accent-strong), var(--pt-accent));
+      color: #041e2e;
+      border-color: transparent;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.25);
+    }
+    .btn.sm {
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    /* ── Quick Start Feature Tiles ── */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 1120px) { .quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 580px) { .quick-grid { grid-template-columns: 1fr; } }
+
+    .quick-card {
+      padding: 16px 18px;
+      border-radius: var(--pt-radius);
+      background: linear-gradient(180deg, rgba(22, 35, 61, 0.52), rgba(13, 21, 38, 0.92));
+      border: 1px solid var(--pt-border);
+      text-decoration: none;
+      color: inherit;
+      display: grid;
+      gap: 8px;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .quick-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--pt-border-accent);
+      box-shadow: var(--pt-shadow-sm);
+    }
+    .quick-card__icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--pt-accent);
+      border: 1px solid rgba(56, 189, 248, 0.26);
+    }
+    .quick-card__icon svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .quick-card__title { font-size: 0.92rem; font-weight: 700; color: var(--pt-text); }
+    .quick-card__desc { font-size: 0.78rem; color: var(--pt-muted); line-height: 1.48; }
+
+    /* ── Main Two-Column Documentation Grid ── */
+    .doc-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 264px;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 1140px) {
+      .doc-layout { grid-template-columns: 1fr; }
+      .doc-toc { display: none; }
+    }
+
+    .doc-content {
+      display: grid;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    /* Sticky Right TOC */
+    .doc-toc {
+      position: sticky;
+      top: 24px;
+      padding: 18px;
+      border-radius: var(--pt-radius);
+      background: rgba(13, 21, 38, 0.88);
+      border: 1px solid var(--pt-border);
+      box-shadow: var(--pt-shadow-sm);
+      display: grid;
+      gap: 10px;
+    }
+    .doc-toc__title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--pt-subtle);
+      margin: 0;
+    }
+    .doc-toc nav {
+      display: grid;
+      gap: 3px;
+    }
+    .toc-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--pt-muted);
+      font-size: 0.8rem;
+      font-weight: 500;
+      border-left: 2px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .toc-link:hover {
+      color: var(--pt-text);
+      background: rgba(148, 163, 184, 0.07);
+    }
+    .toc-link.is-active {
+      color: #e0f2fe;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.12);
+      border-left-color: var(--pt-accent);
+    }
+
+    /* ── Chapter Cards ── */
+    .chapter {
+      scroll-margin-top: 24px;
+      padding: 24px 26px;
+      border-radius: var(--pt-radius);
+      background: linear-gradient(180deg, rgba(22, 35, 61, 0.54), rgba(13, 21, 38, 0.94));
+      border: 1px solid var(--pt-border);
+      box-shadow: var(--pt-shadow-sm);
+      display: grid;
+      gap: 16px;
+    }
+    .chapter__head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--pt-border);
+    }
+    .chapter__title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .chapter__num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--pt-accent);
+      font-family: var(--pt-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .chapter h2 {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--pt-text);
+    }
+    .chapter__lead {
+      margin: 4px 0 0;
+      font-size: 0.84rem;
+      color: var(--pt-muted);
+    }
+    .chapter__badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .role-tag {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+    .role-tag.is-all {
+      background: rgba(34, 197, 94, 0.12);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+    .role-tag.is-admin {
+      background: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.34);
+    }
+    .route-chip {
+      font-family: var(--pt-mono);
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: rgba(8, 13, 25, 0.8);
+      border: 1px solid var(--pt-border);
+      color: var(--pt-text-secondary);
+      text-decoration: none;
+    }
+    .route-chip:hover {
+      border-color: var(--pt-border-accent);
+      color: var(--pt-accent);
+    }
+
+    .chapter p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--pt-text-secondary);
+      line-height: 1.62;
+    }
+
+    /* Step Lists */
+    .steps-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+    }
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: rgba(8, 13, 25, 0.56);
+      border: 1px solid rgba(148, 163, 184, 0.1);
+    }
+    .step-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: rgba(129, 140, 248, 0.18);
+      border: 1px solid rgba(129, 140, 248, 0.34);
+      color: #c7d2fe;
+      font-family: var(--pt-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .step-body {
+      min-width: 0;
+      font-size: 0.85rem;
+      color: var(--pt-text-secondary);
+      line-height: 1.55;
+    }
+    .step-body strong { color: var(--pt-text); }
+
+    /* Two-column Feature Subcards */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 680px) { .feature-grid { grid-template-columns: 1fr; } }
+    .feature-box {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(8, 13, 25, 0.56);
+      border: 1px solid rgba(148, 163, 184, 0.11);
+      display: grid;
+      gap: 6px;
+      align-content: start;
+    }
+    .feature-box h3 {
+      margin: 0;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--pt-text);
+    }
+    .feature-box p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--pt-muted);
+      line-height: 1.52;
+    }
+
+    /* Callouts */
+    .callout {
+      display: flex;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: 11px;
+      font-size: 0.83rem;
+      line-height: 1.55;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: rgba(56, 189, 248, 0.08);
+      color: #e0f2fe;
+    }
+    .callout.is-tip {
+      border-color: rgba(34, 197, 94, 0.3);
+      background: rgba(34, 197, 94, 0.08);
+      color: #dcfce7;
+    }
+    .callout.is-warn {
+      border-color: rgba(245, 158, 11, 0.34);
+      background: rgba(245, 158, 11, 0.08);
+      color: #fef3c7;
+    }
+    .callout svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* Reference Tables */
+    .doc-table-wrap {
+      overflow-x: auto;
+      border-radius: 11px;
+      border: 1px solid var(--pt-border);
+    }
+    table.doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.83rem;
+      min-width: 560px;
+    }
+    .doc-table th {
+      background: rgba(8, 13, 25, 0.9);
+      color: var(--pt-muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--pt-border-strong);
+    }
+    .doc-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+      color: var(--pt-text-secondary);
+      vertical-align: top;
+      line-height: 1.5;
+    }
+    .doc-table tr:last-child td { border-bottom: none; }
+    .doc-table strong { color: var(--pt-text); }
+    code {
+      font-family: var(--pt-mono);
+      font-size: 0.8em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(8, 13, 25, 0.85);
+      border: 1px solid var(--pt-border);
+      color: #7dd3fc;
+    }
+
+    /* FAQ Accordion */
+    .faq-list {
+      display: grid;
+      gap: 8px;
+    }
+    .faq-item {
+      border-radius: 11px;
+      border: 1px solid var(--pt-border);
+      background: rgba(8, 13, 25, 0.56);
+      overflow: hidden;
+    }
+    .faq-item summary {
+      list-style: none;
+      padding: 13px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--pt-text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      user-select: none;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after {
+      content: "+";
+      font-family: var(--pt-mono);
+      font-size: 1rem;
+      color: var(--pt-accent);
+      flex-shrink: 0;
+    }
+    .faq-item[open] summary::after { content: "−"; }
+    .faq-item[open] summary {
+      border-bottom: 1px solid var(--pt-border);
+      background: rgba(56, 189, 248, 0.06);
+    }
+    .faq-answer {
+      padding: 12px 16px 14px;
+      font-size: 0.84rem;
+      color: var(--pt-text-secondary);
+      line-height: 1.6;
+    }
+
+    .no-results {
+      padding: 36px 24px;
+      text-align: center;
+      border-radius: var(--pt-radius);
+      border: 1px dashed var(--pt-border-strong);
+      background: rgba(13, 21, 38, 0.72);
+      color: var(--pt-muted);
+    }
+
+    @media (max-width: 768px) {
+      .doc-wrap { padding: 18px 16px 56px; }
+      .doc-hero, .chapter { padding: 18px; }
+    }
+
+    @media print {
+      .doc-wrap { max-width: 100%; padding: 0; }
+      .doc-searchbar, .doc-hero__actions, .doc-toc, .quick-grid, .route-chip { display: none !important; }
+      .doc-layout { grid-template-columns: 1fr; }
+      .doc-hero, .chapter, .step-item, .feature-box, .callout, .faq-item {
+        background: #fff !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+      .doc-hero h1, .chapter h2, .feature-box h3, .step-body strong, .doc-table strong, .faq-item summary { color: #0f172a !important; }
+      .doc-hero p, .chapter p, .chapter__lead, .step-body, .feature-box p, .doc-table td, .faq-answer { color: #334155 !important; }
+      .doc-table th { background: #f1f5f9 !important; color: #0f172a !important; }
+      code { background: #f1f5f9 !important; color: #0369a1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="doc-wrap">
+    <!-- Hero Header -->
+    <header class="doc-hero">
+      <div class="doc-hero__top">
+        <div>
+          <div class="doc-eyebrow">
+            <span>Help Center &amp; Documentation</span>
+            <span class="doc-version">v1.0.2</span>
+          </div>
+          <h1>Project Tracker User Manual</h1>
+          <p>Complete step-by-step guide to tracking engineering disciplines, building Proposed Gantt Schedules, comparing Actual execution timelines, and managing role-based user access.</p>
+        </div>
+        <div class="doc-hero__actions no-print">
+          <button type="button" class="btn primary" id="printManualBtn">
+            <svg viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span>Print Manual</span>
+          </button>
+          <a class="btn" href="user_index.html">&larr; Back to Dashboard</a>
+        </div>
+      </div>
+
+      <div class="doc-searchbar no-print">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="search" class="input" id="manualSearch" placeholder="Search topics, e.g. Gantt, sub-items, custom sections, API keys, password…" aria-label="Search user manual" />
+        </div>
+        <div class="filter-pills" id="roleFilterPills" role="tablist" aria-label="Filter manual by role">
+          <button type="button" class="pill-btn is-active" data-role-filter="all">All Topics</button>
+          <button type="button" class="pill-btn" data-role-filter="user">Regular User</button>
+          <button type="button" class="pill-btn" data-role-filter="admin">Admin Guide</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Quick Jump Cards -->
+    <section class="quick-grid no-print" aria-label="Quick navigation guides">
+      <a class="quick-card" href="#ch-dashboard">
+        <div class="quick-card__icon">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+        </div>
+        <div class="quick-card__title">Projects Dashboard</div>
+        <div class="quick-card__desc">Create projects, monitor KPIs, switch active projects, and review recent updates.</div>
+      </a>
+      <a class="quick-card" href="#ch-disciplines">
+        <div class="quick-card__icon">
+          <svg viewBox="0 0 24 24"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+        </div>
+        <div class="quick-card__title">Disciplines &amp; Sub-items</div>
+        <div class="quick-card__desc">Update completeness percentages, manage checkpoints, and add custom disciplines.</div>
+      </a>
+      <a class="quick-card" href="#ch-gantt-studio">
+        <div class="quick-card__icon">
+          <svg viewBox="0 0 24 24"><path d="M3 5v14"/><rect x="6" y="6" width="8" height="3.5" rx="1"/><rect x="10" y="11" width="10" height="3.5" rx="1"/><rect x="7" y="16" width="7" height="3.5" rx="1"/></svg>
+        </div>
+        <div class="quick-card__title">Gantt Studio &amp; Comparison</div>
+        <div class="quick-card__desc">Build proposed timelines, drag schedule bars, and compare Proposed vs. Actual delivery.</div>
+      </a>
+      <a class="quick-card" href="#ch-admin">
+        <div class="quick-card__icon">
+          <svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+        <div class="quick-card__title">Admin Console</div>
+        <div class="quick-card__desc">Manage users, reset passwords, audit security logs, rotate API keys, and site settings.</div>
+      </a>
+    </section>
+
+    <!-- Two-Column Documentation Body -->
+    <div class="doc-layout">
+      <main class="doc-content" id="manualSections">
+        <!-- 01. Getting Started & Roles -->
+        <article class="chapter" id="ch-getting-started" data-role="user" data-keywords="login sign in roles admin regular sidebar navigation gear sync">
+          <div class="chapter__head">
+            <div class="chapter__title-wrap">
+              <div class="chapter__num">01</div>
+              <div>
+                <h2>Getting Started &amp; Workspace Navigation</h2>
+                <p class="chapter__lead">Signing in, understanding roles, and navigating with the persistent sidebar.</p>
+              </div>
+            </div>
+            <div class="chapter__badges">
+              <span class="role-tag is-all">All Users</span>
+              <a class="route-chip" href="login.html">/login.html</a>
+            </div>
+          </div>
+
+          <p>Project Tracker uses role-based access control (RBAC) so engineers and project managers can update field progress while administrators govern accounts, API keys, and system settings.</p>
+
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th>Role</th>
+                  <th>Landing Page</th>
+                  <th>Permissions &amp; Capabilities</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Regular User</strong></td>
+                  <td><code>user_index.html</code></td>
+                  <td>Create, rename, and update projects; manage discipline sub-items &amp; custom sections; build and export Gantt schedules; inspect Completed Projects, Timeline Comparison, and Activity Logs; change own password.</td>
+                </tr>
+                <tr>
+                  <td><strong>Administrator</strong></td>
+                  <td><code>admin_dashboard.html</code></td>
+                  <td>Includes all Regular User features plus full User Account CRUD, Password Resets, Soft/Permanent Delete &amp; Restore, Security Audit Logs, Scoped &amp; Master API Key Management, and Public Homepage visibility toggle.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="feature-grid">
+            <div class="feature-box">
+              <h3>Persistent Collapsible Sidebar</h3>
+              <p>Use the chevron toggle at the top of the left sidebar to collapse it into a compact icon rail (with hover tooltips). On tablets and mobile screens, tap the top-left menu button to open the slide-over navigation drawer.</p>
+            </div>
+            <div class="feature-box">
+              <h3>Live Gear Sync Indicator</h3>
+              <p>The subtle interlocking gear emblem in the sidebar header and footer gently rotates while operational and accelerates with a top shimmer bar whenever data is syncing with the backend server.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 02. User Dashboard -->
+        <article class="chapter" id="ch-dashboard" data-role="user" data-keywords="dashboard kpi statistics create project switch filter status rename recent activity">
+          <div class="chapter__head">
+            <div class="chapter__title-wrap">
+              <div class="chapter__num">02</div>
+              <div>
+                <h2>Using the Projects Dashboard</h2>
+                <p class="chapter__lead">Your central command view for active projects, KPIs, and discipline progress.</p>
+              </div>
+            </div>
+            <div class="chapter__badges">
+              <span class="role-tag is-all">All Users</span>
+              <a class="route-chip" href="user_index.html">/user_index.html</a>
+            </div>
+          </div>
+
+          <ol class="steps-list">
+            <li class="step-item">
+              <span class="step-badge">1</span>
+              <div class="step-body"><strong>Read the Executive KPI Strip:</strong> At the top of the dashboard, four real-time stat cards summarize <em>Overall Completion</em> (radial ring), <em>Active Disciplines</em>, <em>Tracked Checkpoints</em> (completed vs. total sub-items), and your overall <em>Project Portfolio</em>.</div>
+            </li>
+            <li class="step-item">
+              <span class="step-badge">2</span>
+              <div class="step-body"><strong>Create a New Project:</strong> Click <strong>+ New Project</strong> in the top-right header, enter a project name, optionally click <strong>Choose Included Sections</strong> to select which disciplines apply, then click <strong>Create Project</strong>.</div>
+            </li>
+            <li class="step-item">
+              <span class="step-badge">3</span>
+              <div class="step-body"><strong>Switch, Search &amp; Filter Projects:</strong> Use the <em>Active Project</em> dropdown, <em>Search Portfolio</em> box, and <em>Status Filter</em> bar to locate any project. Click the pencil icon beside the project title to rename it inline, or change its status via the top-right <em>Status</em> dropdown.</div>
+            </li>
+            <li class="step-item">
+              <span class="step-badge">4</span>
+              <div class="step-body"><strong>Filter Disciplines &amp; Review Recent Activity:</strong> Use the status filter chips (<code>All</code>, <code>On Track</code>, <code>In Progress</code>, <code>Needs Attention</code>) above the discipline cards, and check the right-hand <strong>Recent Activity</strong> feed (toggleable between <em>This Project</em> and <em>All Projects</em>) for live team updates.</div>
+            </li>
+          </ol>
+
+          <div class="callout is-tip">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            <div><strong>Auto-Completion Rule:</strong> When every enabled discipline in a project reaches <strong>100%</strong>, Project Tracker automatically marks the project as <strong>Completed</strong> and archives it under <strong>Completed Projects</strong>.</div>
+          </div>
+        </article>
+
+        <!-- 03. Disciplines & Sub-item Managers -->
+        <article class="chapter" id="ch-disciplines" data-role="user" data-keywords="electrical architectural mechanical plumbing electronics general others subitems checkpoints progress tracked">
+          <div class="chapter__head">
+            <div class="chapter__title-wrap">
+              <div class="chapter__num">03</div>
+              <div>
+                <h2>Managing Disciplines &amp; Sub-Items</h2>
+                <p class="chapter__lead">Tracking granular task completeness across engineering trades.</p>
+              </div>
+            </div>
+            <div class="chapter__badges">
+              <span class="role-tag is-all">All Users</span>
+              <a class="route-chip" href="e_manage_subitems.html">Disciplines &rarr;</a>
+            </div>
+          </div>
+
+          <p>Click <strong>Manage Sub-items &rarr;</strong> on any dashboard discipline card — or expand the <strong>Disciplines</strong> group in the sidebar — to open that trade's dedicated sub-item manager (Electrical, Architectural, Mechanical, Plumbing, Electronics, General, Others, or any Custom Section).</p>
+
+          <div class="feature-grid">
+            <div class="feature-box">
+              <h3>Updating Progress Percentages</h3>
+              <p>Enter a value between <code>0</code> and <code>100</code> on any tracked sub-item and save. The discipline's overall percentage automatically averages all <strong>tracked</strong> sub-items, and an entry is written to Activity Logs.</p>
+            </div>
+            <div class="feature-box">
+              <h3>Tracked vs. Untracked Items</h3>
+              <p>Toggle an item between tracked and untracked to exclude non-applicable template items from a project's percentage calculation without permanently deleting them from your template.</p>
+            </div>
+            <div class="feature-box">
+              <h3>Adding New Sub-Items</h3>
+              <p>Click <strong>+ Add Sub-item</strong>, provide a unique lowercase ID (no spaces), title, and optional notes. New sub-items immediately appear in the discipline and are available to Gantt Studio.</p>
+            </div>
+            <div class="feature-box">
+              <h3>Deleting Sub-Items</h3>
+              <p>Click <strong>&minus; Delete Sub-item</strong> to remove obsolete checklist items from the discipline template.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 04. Custom Sections -->
+        <article class="chapter" id="ch-custom-sections" data-role="user" data-keywords="custom sections create discipline team scope color delete admin approval">
+          <div class="chapter__head">
+            <div class="chapter__title-wrap">
+              <div class="chapter__num">04</div>
+              <div>
+                <h2>Custom Sections</h2>
+                <p class="chapter__lead">Extending Project Tracker with your own departments or specialty trades.</p>
+              </div>
+            </div>
+            <div class="chapter__badges">
+              <span class="role-tag is-all">All Users</span>
+              <a class="route-chip" href="custom_sections.html">/custom_sections.html</a>
+            </div>
+          </div>
+
+          <ol class="steps-list">
+            <li class="step-item">
+              <span class="step-badge">1</span>
+              <div class="step-body"><strong>Create a Custom Section:</strong> Open <strong>Custom Sections</strong> from the sidebar, enter a Section Name (e.g., <em>Purchasing Department</em> or <em>Civil Works</em>), Lead Team, Scope, Summary, and starter sub-items.</div>
+            </li>
+            <li class="step-item">
+              <span class="step-badge">2</span>
+              <div class="step-body"><strong>Enable on Projects:</strong> Custom sections are automatically assigned a distinct theme color and appear in the Dashboard <strong>Sections</strong> picker, Sidebar <strong>Disciplines</strong> list, Gantt Studio, and Timeline Comparison.</div>
+            </li>
+            <li class="step-item">
+              <span class="step-badge">3</span>
+              <div class="step-body"><strong>Protected Deletion:</strong> Removing a custom section requires entering valid <strong>Administrator credentials</strong> to prevent accidental data loss across projects.</div>
+            </li>
+          </ol>
+        </article>
+
+        <!-- 05. Interactive Gantt Studio -->
+        <article class="chapter" id="ch-gantt-studio" data-role="user" data-keywords="gantt studio creator proposed schedule wizard drag drop slider workload pdf print">
+          <div class="chapter__head">
+            <div class="chapter__title-wrap">
+              <div class="chapter__num">05</div>
+              <div>
+                <h2>Interactive Gantt Studio (Proposed Schedules)</h2>
+                <p class="chapter__lead">Planning project baselines with a 4-step interactive scheduling wizard.</p>
+              </div>
+            </div>
+            <div class="chapter__badges">
+              <span class="role-tag is-all">All Users</span>
+              <a class="route-chip" href="gantt_chart_creator.html">/gantt_chart_creator.html</a>
+            </div>
+          </div>
+
+          <ol class="steps-list">
+            <li class="step-item">
+              <span class="step-badge">1</span>
+              <div class="step-body"><strong>Step 1 — Select Project:</strong> Pick an active or completed project, enter a descriptive <em>Schedule Name</em> (e.g., <code>Phase 1 Baseline</code>), or load/edit an existing saved schedule from the Saved Schedules list.</div>
+            </li>
+            <li class="step-item">
+              <span class="step-badge">2</span>
+              <div class="step-body"><strong>Step 2 — Set Timeline:</strong> Use quick duration presets or the dual-handle date range slider to set the overall window, then fine-tune individual sub-item Start/End dates, priorities, assignees, dependencies, and notes.</div>
+            </li>
+            <li class="step-item">
+              <span class="step-badge">3</span>
+              <div class="step-body"><strong>Step 3 — Preview &amp; Drag Chart:</strong> Visually inspect every discipline's schedule bars, drag bars horizontally to shift dates in real time, and click <strong>Save Schedule</strong> to store the Proposed Baseline in the database.</div>
+            </li>
+            <li class="step-item">
+              <span class="step-badge">4</span>
+              <div class="step-body"><strong>Step 4 — Work Distribution &amp; Print/PDF:</strong> Review team workload percentages, total days consumed, parallel work streams, and export a clean A4 landscape report via <strong>Print / Export PDF</strong>.</div>
+            </li>
+          </ol>
+        </article>
+
+        <!-- 06. Timeline Comparison -->
+        <article class="chapter" id="ch-timeline-comparison" data-role="user" data-keywords="timeline viewer gantt chart comparison proposed actual overlay side by side variance adherence">
+          <div class="chapter__head">
+            <div class="chapter__title-wrap">
+              <div class="chapter__num">06</div>
+              <div>
+                <h2>Proposed vs. Actual Timeline Comparison</h2>
+                <p class="chapter__lead">Auditing planned baseline dates against actual site execution for completed projects.</p>
+              </div>
+            </div>
+            <div class="chapter__badges">
+              <span class="role-tag is-all">All Users</span>
+              <a class="route-chip" href="gantt_chart.html">/gantt_chart.html</a>
+            </div>
+          </div>
+
+          <p>Open <strong>Timeline Viewer</strong> in the sidebar to compare any completed project's saved <strong>Proposed Gantt Schedule</strong> against its <strong>Actual Gantt Chart</strong> built from site update logs.</p>
+
+          <div class="feature-grid">
+            <div class="feature-box">
+              <h3>Overlay Compare Mode</h3>
+              <p>Stacks the hatched <em>Proposed Baseline</em> bar directly above the solid discipline-colored <em>Actual Execution</em> bar on a single shared calendar axis, with an inline variance pill (<code>Ahead</code>, <code>On Time</code>, or <code>+Xd Late</code>).</p>
+            </div>
+            <div class="feature-box">
+              <h3>Side-by-Side Split Mode</h3>
+              <p>Displays the Proposed Gantt Chart on the left and Actual Gantt Chart on the right with synchronized horizontal scrolling and a <em>Shared timeline scale</em> toggle.</p>
+            </div>
+            <div class="feature-box">
+              <h3>Schedule Adherence KPIs</h3>
+              <p>Automatically computes Proposed Duration, Actual Execution Days, Net Finish Variance, and the percentage of matched sub-items delivered on or before planned end dates.</p>
+            </div>
+            <div class="feature-box">
+              <h3>Sub-item Breakdown &amp; Print</h3>
+              <p>Filter the bottom breakdown table by <em>Delayed</em>, <em>On Time / Ahead</em>, or <em>Baseline / Actual Only</em>, or click <strong>Print Comparison</strong> for an executive landscape comparison report.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 07. Completed Projects -->
+        <article class="chapter" id="ch-completed" data-role="user" data-keywords="completed projects archive actual gantt chart modal reopen status transition">
+          <div class="chapter__head">
+            <div class="chapter__title-wrap">
+              <div class="chapter__num">07</div>
+              <div>
+                <h2>Completed Projects &amp; Actual Gantt Viewer</h2>
+                <p class="chapter__lead">Reviewing finalized projects, inspecting Actual timelines, or reopening projects.</p>
+              </div>
+            </div>
+            <div class="chapter__badges">
+              <span class="role-tag is-all">All Users</span>
+              <a class="route-chip" href="completed_project.html">/completed_project.html</a>
+            </div>
+          </div>
+
+          <ol class="steps-list">
+            <li class="step-item">
+              <span class="step-badge">1</span>
+              <div class="step-body"><strong>Inspect Actual Gantt Chart In-Page:</strong> Click <strong>View Gantt Chart</strong> on any completed project card to open the in-page <strong>Actual Gantt Chart</strong> modal showing its actual execution dates, days consumed, tracked sub-item bars, and a dedicated <strong>Print Chart</strong> button.</div>
+            </li>
+            <li class="step-item">
+              <span class="step-badge">2</span>
+              <div class="step-body"><strong>Filter Archive:</strong> Search completed projects by name or filter between <em>100% Verified Complete</em> and <em>Marked Complete (&lt;100%)</em>.</div>
+            </li>
+            <li class="step-item">
+              <span class="step-badge">3</span>
+              <div class="step-body"><strong>Reopen a Project:</strong> Change a project's status dropdown to <em>In Progress</em>, <em>On Hold</em>, or <em>Not Started</em> and confirm in the dialog. You can optionally make it your active dashboard project or reset section progress to <code>0%</code>.</div>
+            </li>
+          </ol>
+        </article>
+
+        <!-- 08. Activity Logs, Public Overview & Deleting Projects -->
+        <article class="chapter" id="ch-logs-manage" data-role="user" data-keywords="activity logs update history gps location delete project public overview">
+          <div class="chapter__head">
+            <div class="chapter__title-wrap">
+              <div class="chapter__num">08</div>
+              <div>
+                <h2>Activity Logs, Manage Projects &amp; Public Overview</h2>
+                <p class="chapter__lead">Auditing field updates, removing obsolete projects, and sharing read-only status.</p>
+              </div>
+            </div>
+            <div class="chapter__badges">
+              <span class="role-tag is-all">All Users</span>
+              <a class="route-chip" href="user_update_logs.html">/user_update_logs.html</a>
+            </div>
+          </div>
+
+          <div class="feature-grid">
+            <div class="feature-box">
+              <h3>Activity Logs</h3>
+              <p>Every sub-item update, project creation, and status transition is logged with timestamp, user name, project, and optional browser geolocation coordinates. Filter by timeframe (<em>All time</em>, <em>Past 7 days</em>, <em>Past 30 days</em>) or <em>My updates only</em>.</p>
+            </div>
+            <div class="feature-box">
+              <h3>Manage / Delete Projects</h3>
+              <p>Open <strong>Manage Projects</strong> (<code>/delete_project.html</code>) to permanently remove projects you no longer need from the workspace.</p>
+            </div>
+            <div class="feature-box">
+              <h3>Public Overview</h3>
+              <p><code>/index.html</code> provides a clean read-only progress showcase for stakeholders. Visitors who are not signed in cannot modify progress; clicking edit actions prompts them to sign in.</p>
+            </div>
+            <div class="feature-box">
+              <h3>Self-Service Password Change</h3>
+              <p>Click <strong>Password</strong> in the bottom-left sidebar footer at any time to update your own account password securely.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 09. Admin Console -->
+        <article class="chapter" id="ch-admin" data-role="admin" data-keywords="admin console user management create user reset password soft delete restore audit logs api keys rotate master key site settings homepage visibility">
+          <div class="chapter__head">
+            <div class="chapter__title-wrap">
+              <div class="chapter__num">09</div>
+              <div>
+                <h2>Administrator Console</h2>
+                <p class="chapter__lead">Complete governance over user accounts, projects, security audits, API keys, and site settings.</p>
+              </div>
+            </div>
+            <div class="chapter__badges">
+              <span class="role-tag is-admin">Admin Only</span>
+              <a class="route-chip" href="admin_dashboard.html">/admin_dashboard.html</a>
+            </div>
+          </div>
+
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th>Admin Tab</th>
+                  <th>Key Operations</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>User Management</strong></td>
+                  <td>Click <strong>+ Create New User</strong> to add Regular or Admin accounts (usernames accept 3–50 chars including letters, numbers, spaces, <code>_</code>, <code>.</code>, <code>-</code>, <code>@</code>; passwords require at least 6 characters or click <strong>Generate</strong>). Edit roles/status, reset user passwords (automatically invalidates active sessions), soft-delete &amp; restore, or permanently delete accounts.</td>
+                </tr>
+                <tr>
+                  <td><strong>Project Management</strong></td>
+                  <td>Search all projects across every status, inline-update project status, edit titles/descriptions/enabled disciplines, launch Gantt Studio directly, or delete projects.</td>
+                </tr>
+                <tr>
+                  <td><strong>Security &amp; Audit Logs</strong></td>
+                  <td>Inspect a chronological trail of logins, logouts, user changes, password resets, project edits, Gantt schedule saves, API key actions, and site setting changes.</td>
+                </tr>
+                <tr>
+                  <td><strong>API Keys</strong></td>
+                  <td>Generate scoped, revocable API keys (<em>Full access</em> or <em>Read-only</em>) with expiration periods and ready-to-copy PowerShell/<code>curl</code> snippets, or rotate the master <code>.env</code> key with administrator verification.</td>
+                </tr>
+                <tr>
+                  <td><strong>Site Settings</strong></td>
+                  <td>Toggle <strong>Public Homepage Visibility</strong> on or off. When hidden, unauthenticated visitors to <code>/</code> or <code>/index.html</code> are directed to the Sign-In Required screen.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout is-warn">
+            <svg viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <div><strong>Security Best Practice:</strong> After initial deployment, immediately sign in as <code>admin</code> and change the default password via the sidebar <strong>Password</strong> button. When generating API keys, store the secret immediately — full keys are shown once only.</div>
+          </div>
+        </article>
+
+        <!-- 10. FAQ & Troubleshooting -->
+        <article class="chapter" id="ch-faq" data-role="user" data-keywords="faq help troubleshooting print pdf export no baseline why cant i sign in password reset">
+          <div class="chapter__head">
+            <div class="chapter__title-wrap">
+              <div class="chapter__num">10</div>
+              <div>
+                <h2>Frequently Asked Questions &amp; Troubleshooting</h2>
+                <p class="chapter__lead">Quick answers to common questions across the workspace.</p>
+              </div>
+            </div>
+            <div class="chapter__badges">
+              <span class="role-tag is-all">All Users</span>
+            </div>
+          </div>
+
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary>Why does Timeline Comparison say "No Proposed Gantt Schedule saved for this project"?</summary>
+              <div class="faq-answer">A Proposed Baseline is created in <strong>Gantt Studio</strong> (<code>/gantt_chart_creator.html</code>). Click <strong>+ Create Proposed Schedule</strong> in the notice banner, set planned dates for your sub-items, and save the schedule. Timeline Comparison will immediately plot both Proposed and Actual timelines side-by-side and compute variance.</div>
+            </details>
+            <details class="faq-item">
+              <summary>What is the difference between "View Gantt Chart" on Completed Projects vs. "Timeline Viewer" in the sidebar?</summary>
+              <div class="faq-answer">Clicking <strong>View Gantt Chart</strong> on Completed Projects opens a fast, in-page modal showing <strong>only the Actual Gantt Chart</strong> for that project. Opening <strong>Timeline Viewer</strong> (<code>/gantt_chart.html</code>) from the sidebar provides the full <strong>Proposed vs. Actual Comparison</strong> workspace with Overlay, Side-by-Side, variance KPIs, and breakdown tables.</div>
+            </details>
+            <details class="faq-item">
+              <summary>Why did my project disappear from the Active Projects Dashboard?</summary>
+              <div class="faq-answer">Projects marked <strong>Completed</strong> (either manually via the status selector or automatically when all enabled disciplines reach 100%) move to <strong>Completed Projects</strong> so your active dashboard stays uncluttered. You can view or reopen them any time from <code>/completed_project.html</code>.</div>
+            </details>
+            <details class="faq-item">
+              <summary>How do I get the cleanest Print or PDF export of a Gantt chart?</summary>
+              <div class="faq-answer">Use the built-in <strong>Print Chart</strong> / <strong>Print Comparison</strong> button on the page. All navigation sidebars, toolbars, and overlays are automatically hidden in print mode, and charts format cleanly in A4 landscape. Enable <em>Background graphics</em> in your browser's print dialog so discipline bar colors appear in the PDF.</div>
+            </details>
+            <details class="faq-item">
+              <summary>How do I recover if a user forgets their password?</summary>
+              <div class="faq-answer">An Administrator can open <strong>Admin Console &rarr; User Management</strong>, click <strong>Reset Password</strong> on that account, generate or enter a new password (min. 6 characters), and confirm. All previous sessions for that user are signed out automatically.</div>
+            </details>
+          </div>
+        </article>
+
+        <div class="no-results" id="noManualResults" hidden>
+          <p style="margin:0 0 8px;font-weight:700;color:var(--pt-text);">No matching documentation sections found.</p>
+          <p style="margin:0;font-size:0.84rem;">Try searching with broader keywords like <em>Gantt</em>, <em>Dashboard</em>, <em>Sub-items</em>, or <em>Admin</em>.</p>
+        </div>
+      </main>
+
+      <!-- Sticky Right Table of Contents -->
+      <aside class="doc-toc no-print" aria-label="On this page">
+        <p class="doc-toc__title">On This Page</p>
+        <nav id="tocNav">
+          <a class="toc-link is-active" href="#ch-getting-started">01. Getting Started &amp; Roles</a>
+          <a class="toc-link" href="#ch-dashboard">02. Projects Dashboard</a>
+          <a class="toc-link" href="#ch-disciplines">03. Disciplines &amp; Sub-Items</a>
+          <a class="toc-link" href="#ch-custom-sections">04. Custom Sections</a>
+          <a class="toc-link" href="#ch-gantt-studio">05. Interactive Gantt Studio</a>
+          <a class="toc-link" href="#ch-timeline-comparison">06. Proposed vs. Actual</a>
+          <a class="toc-link" href="#ch-completed">07. Completed Projects</a>
+          <a class="toc-link" href="#ch-logs-manage">08. Logs &amp; Overview</a>
+          <a class="toc-link" href="#ch-admin">09. Admin Console</a>
+          <a class="toc-link" href="#ch-faq">10. FAQ &amp; Troubleshooting</a>
+        </nav>
+      </aside>
+    </div>
+  </div>
+
+  <script src="state.js"></script>
+  <script src="ui-shell.js?v=1"></script>
+  <script>
+    (function () {
+      const searchInput = document.getElementById('manualSearch');
+      const rolePills = document.getElementById('roleFilterPills');
+      const chapters = Array.from(document.querySelectorAll('#manualSections .chapter'));
+      const tocLinks = Array.from(document.querySelectorAll('#tocNav .toc-link'));
+      const noResults = document.getElementById('noManualResults');
+
+      let activeRole = 'all';
+
+      const applyFilters = () => {
+        const q = (searchInput?.value || '').trim().toLowerCase();
+        let visibleCount = 0;
+
+        chapters.forEach((ch) => {
+          const role = ch.getAttribute('data-role') || 'user';
+          const roleMatch = activeRole === 'all'
+            || (activeRole === 'admin' && role === 'admin')
+            || (activeRole === 'user' && role !== 'admin');
+
+          const haystack = (ch.textContent + ' ' + (ch.getAttribute('data-keywords') || '')).toLowerCase();
+          const textMatch = !q || haystack.includes(q);
+
+          const show = roleMatch && textMatch;
+          ch.hidden = !show;
+          if (show) visibleCount += 1;
+
+          const tocLink = tocLinks.find((l) => l.getAttribute('href') === `#${ch.id}`);
+          if (tocLink) tocLink.hidden = !show;
+        });
+
+        if (noResults) noResults.hidden = visibleCount > 0;
+      };
+
+      searchInput?.addEventListener('input', applyFilters);
+
+      rolePills?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-role-filter]');
+        if (!btn) return;
+        activeRole = btn.getAttribute('data-role-filter') || 'all';
+        rolePills.querySelectorAll('.pill-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+        applyFilters();
+      });
+
+      document.getElementById('printManualBtn')?.addEventListener('click', () => {
+        // Expand all FAQ items for printing
+        document.querySelectorAll('.faq-item').forEach((d) => { d.open = true; });
+        window.print();
+      });
+
+      // Scroll-spy for Table of Contents
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              const id = entry.target.id;
+              tocLinks.forEach((link) => {
+                link.classList.toggle('is-active', link.getAttribute('href') === `#${id}`);
+              });
+            });
+          },
+          { rootMargin: '-15% 0px -70% 0px', threshold: 0.05 }
+        );
+        chapters.forEach((ch) => observer.observe(ch));
+      }
+
+      // Smooth scrolling for TOC & Quick Jump links
+      document.querySelectorAll('a[href^="#ch-"]').forEach((a) => {
+        a.addEventListener('click', (e) => {
+          const target = document.querySelector(a.getAttribute('href'));
+          if (!target) return;
+          e.preventDefault();
+          if (target.hidden) {
+            activeRole = 'all';
+            if (searchInput) searchInput.value = '';
+            rolePills?.querySelectorAll('.pill-btn').forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-role-filter') === 'all'));
+            applyFilters();
+          }
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
