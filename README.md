@@ -1,6 +1,6 @@
-# Project Tracker & Admin Console (FastAPI + Tailscale Funnel)
+# Project Tracker & Admin Console v1.0.2 (FastAPI + Tailscale Funnel)
 
-A full-stack **Project Developments Tracker, Interactive Gantt Studio, and Role-Based Admin Console** built on **FastAPI**, **SQLAlchemy (SQLite)**, and vanilla HTML5/ES6+, packaged in a single Docker container with **Tailscale Funnel** for public HTTPS access at:
+A full-stack **Project Developments Tracker, Interactive Gantt Studio, Proposed vs. Actual Gantt Comparison, Role-Based Admin Console, and Built-in User Manual** built on **FastAPI**, **SQLAlchemy (SQLite)**, and vanilla HTML5/ES6+, packaged in a single Docker container with **Tailscale Funnel** for public HTTPS access at:
 
 👉 **`https://project-tracker.ratfish-regulus.ts.net`**
 
@@ -10,9 +10,9 @@ A full-stack **Project Developments Tracker, Interactive Gantt Studio, and Role-
 
 | Component | Technology / Path | Purpose |
 | :--- | :--- | :--- |
-| **Backend API & Static Server** | [`app.py`](app.py) (FastAPI + Uvicorn) | Serves all REST API endpoints (`/api/*`) and static frontend pages on port `8000` |
-| **Database** | `instance/rest_api.db` (SQLite WAL) | Persists users, sessions, audit logs, projects, section progress, update logs, and Gantt schedules |
-| **Frontend UI** | [`frontend/`](frontend/) | Responsive dark-slate UI (`login.html`, `admin_dashboard.html`, `user_index.html`, `gantt_chart_creator.html`, section managers) |
+| **Backend API & Static Server** | [`app.py`](app.py) (FastAPI + Uvicorn) | Serves all REST API endpoints (`/api/*`), OpenAPI 3.1.0 Swagger UI (`/docs`, 8 organized tag groups), and static frontend pages on port `8000` |
+| **Database** | `instance/rest_api.db` (SQLite WAL) | Persists users, sessions, API keys, settings, audit logs, projects, custom sections, discipline progress, update logs, and Gantt schedules |
+| **Frontend UI & Shared Shell** | [`frontend/`](frontend/) (`ui-shell.css`, `ui-shell.js`, `state.js`) | Unified dark-slate UI with persistent collapsible sidebar, interlocking dual-gear widget, Admin Console, User Dashboard, Gantt Studio, Proposed vs. Actual Gantt Comparison, Completed Projects modal, discipline managers, and interactive User Manual |
 | **Tailscale + Funnel** | [`docker-entrypoint.sh`](docker-entrypoint.sh) | Runs `tailscaled` inside the container as hostname **`project-tracker`** on tailnet **`ratfish-regulus.ts.net`** and exposes port `8000` via **Tailscale Funnel** on port `443` |
 | **API Key Generator** | [`api_key_generator.py`](api_key_generator.py) | Generates the `.env` `API_KEY` used for direct CLI (`curl` / `Invoke-RestMethod`) queries |
 
@@ -21,25 +21,50 @@ A full-stack **Project Developments Tracker, Interactive Gantt Studio, and Role-
 ## 2. Project Structure
 
 ```text
-.
-├── app.py                     # FastAPI application, SQLAlchemy models & REST endpoints
-├── api_key_generator.py       # Generates a 256-bit API_KEY in .env
-├── requirements.txt           # Pinned Python dependencies
-├── Dockerfile                 # Multi-stage image bundling Python 3.12 + official Tailscale binaries
-├── docker-compose.yml         # Container orchestration, volumes, and TUN capabilities
-├── docker-entrypoint.sh       # Container startup script (tailscaled + Funnel + Uvicorn)
-├── .dockerignore              # Excludes local venvs, caches, and DB files from build context
-├── .gitignore                 # Excludes .env, venvs, and runtime SQLite files from Git
-├── .env                       # Stores API_KEY (and optional TS_AUTHKEY)
+project-tracker_v1.0.2/
+├── app.py                              # FastAPI application (v1.0.2), SQLAlchemy models, RBAC auth, OpenAPI/Swagger config & REST API
+├── api_key_generator.py                # Generates a 256-bit API_KEY in .env
+├── requirements.txt                    # Pinned Python dependencies
+├── Dockerfile                          # Multi-stage image bundling Python 3.12 + official Tailscale binaries
+├── docker-compose.yml                  # Container orchestration, volumes, and TUN capabilities
+├── docker-entrypoint.sh                # Container startup script (tailscaled + Funnel + Uvicorn)
+├── README.md                           # Project documentation, structure, deployment & API reference
+├── .dockerignore                       # Excludes local venvs, caches, and DB files from build context
+├── .gitignore                          # Excludes .env, venvs, and runtime SQLite files from Git
+├── .env                                # Stores API_KEY (and optional TS_AUTHKEY)
 ├── instance/
-│   └── rest_api.db            # SQLite database (persisted via Docker volume)
+│   └── rest_api.db                     # SQLite database (persisted via Docker volume)
 └── frontend/
-    ├── login.html             # Web sign-in page (Username/Email + Password)
-    ├── admin_dashboard.html   # Admin Console (User CRUD, Password Reset, Projects, Audit Trail)
-    ├── user_index.html        # Project & Section Progress Dashboard
-    ├── gantt_chart_creator.html # Interactive Gantt Chart Studio (Drag-and-drop, PDF/PNG export)
-    ├── state.js               # Shared API client, RBAC session manager & section definitions
-    └── *_manage_subitems.html # Discipline sub-item progress & template managers
+    ├── state.js                        # Shared API client, RBAC session manager & section definitions
+    ├── ui-shell.css                    # Shared design tokens, collapsible sidebar, dual-gear animation & modal/toast styles
+    ├── ui-shell.js                     # Role-aware sidebar navigation, Help & Manual link, logout & Change Password modal
+    │
+    ├── index.html                      # Public Project Overview landing page (visibility configurable by Admin)
+    ├── homepage_unavailable.html       # Notice page shown when Public Overview is disabled by Admin
+    ├── login.html                      # Web sign-in page (Username/Email + Password)
+    ├── user_manual.html                # Interactive 10-chapter User Manual (search, role filters, scroll-spy TOC, FAQ, print)
+    ├── 404.html                        # Custom 404 Not Found page
+    │
+    ├── user_index.html                 # Main Project & Discipline Progress Dashboard
+    ├── admin_dashboard.html            # Admin Console (User CRUD, API Keys, Homepage Visibility, Projects, Audit Logs)
+    ├── completed_project.html          # Completed Projects archive with in-page Actual Gantt Chart modal
+    ├── delete_project.html             # Project deletion & cleanup console
+    ├── user_update_logs.html           # Project activity & update log history viewer
+    ├── custom_sections.html            # Custom discipline/section definition manager
+    │
+    ├── gantt_chart_creator.html        # Interactive Gantt Studio (scheduling, drag-and-drop, workload, PDF/PNG export)
+    ├── gantt_chart.html                # Proposed vs. Actual Gantt Comparison (Overlay, Side-by-Side, variance KPIs & table)
+    │
+    ├── g_manage_subitems.html          # General (G) discipline sub-item manager
+    ├── p_manage_subitems.html          # Piping (P) discipline sub-item manager
+    ├── m_manage_subitems.html          # Mechanical (M) discipline sub-item manager
+    ├── e_manage_subitems.html          # Electrical (E) discipline sub-item manager
+    ├── el_manage_subitems.html         # Electronics / ELV (EL) discipline sub-item manager
+    ├── c_manage_subitems.html          # Civil (C) discipline sub-item manager
+    ├── a_manage_subitems.html          # Architectural (A) discipline sub-item manager
+    ├── o_manage_subitems.html          # Other (O) discipline sub-item manager
+    │
+    └── images/                         # Logos, favicons, login background, and UI icons
 ```
 
 ---
@@ -143,35 +168,37 @@ Once deployed, the application is accessible at:
   **[`https://project-tracker.ratfish-regulus.ts.net`](https://project-tracker.ratfish-regulus.ts.net)**
 - **Local / Host URL**:  
   **`http://127.0.0.1:8000`**
-- **Interactive OpenAPI Docs**:  
-  **`https://project-tracker.ratfish-regulus.ts.net/docs`**
+- **Interactive OpenAPI / Swagger UI Docs** (8 categorized API tag groups, search filter, persistent Authorize):  
+  **`https://project-tracker.ratfish-regulus.ts.net/docs`** (local: **`http://127.0.0.1:8000/docs`**)
+- **Built-in User Manual** (also accessible via **Help & Manual** in the sidebar):  
+  **`https://project-tracker.ratfish-regulus.ts.net/user_manual.html`** (local: **`http://127.0.0.1:8000/user_manual.html`**)
 
 ### Default Seeded Accounts (Web Login)
 Web users sign in at `/login.html` using **Username/Email + Password** only (no API Key required in the browser):
 
 | Role | Username | Default Password | Capabilities |
 | :--- | :--- | :--- | :--- |
-| **Admin** | `admin` | `Admin@123` | Full User Management (Create/Edit/Soft & Permanent Delete/Password Reset), Audit Logs, plus all Project & Gantt features |
-| **Regular User** | `engineer` | `User@123` | Self-service password change, Project CRUD & status updates, Section sub-item progress, and Interactive Gantt Studio (PDF/PNG export) |
+| **Admin** | `admin` | `Admin@123` | Full User Management (Create/Edit/Soft & Permanent Delete/Password Reset), API Keys, Homepage Visibility toggle, Audit Logs, plus all Project & Gantt features |
+| **Regular User** | `engineer` | `User@123` | Self-service password change, Project CRUD & status updates, Discipline & Custom Section progress, Completed Projects Actual Gantt modal, Interactive Gantt Studio, and Proposed vs. Actual Gantt Comparison |
 
-> **Security Tip:** Sign in as `admin` immediately after first deployment and change the default password using the **🔑 Change Password** button in the top navigation bar.
+> **Security Tip:** Sign in as `admin` immediately after first deployment and change the default password using the **Change Password** button in the sidebar.
 
 ---
 
 ## 7. Direct CLI / API Queries (`X-API-KEY`)
 
-While browser users authenticate via session tokens issued at `/api/auth/login`, direct command-line queries (`curl` or PowerShell `Invoke-RestMethod`) authenticate using the `X-API-KEY` header matching `API_KEY` in `.env`.
+While browser users authenticate via session tokens issued at `/api/auth/login` (`X-Session-Token` / `HttpOnly` cookie), direct command-line queries (`curl` or PowerShell `Invoke-RestMethod`) authenticate using the `X-API-KEY` header matching `API_KEY` in `.env`.
 
 ### PowerShell (`Invoke-RestMethod`)
 
 **Against Tailscale Funnel URL:**
 ```powershell
-Invoke-RestMethod -Uri "https://project-tracker.ratfish-regulus.ts.net/api/admin/users" -Headers @{ "X-API-KEY" = (Get-Content 'D:\alex-api-key-project\.env' | Select-String "API_KEY").ToString().Split("=")[1] }
+Invoke-RestMethod -Uri "https://project-tracker.ratfish-regulus.ts.net/api/admin/users" -Headers @{ "X-API-KEY" = (Get-Content '.\.env' | Select-String '^API_KEY=').ToString().Split('=', 2)[1] }
 ```
 
 **Against Localhost:**
 ```powershell
-Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/admin/users" -Headers @{ "X-API-KEY" = (Get-Content 'D:\alex-api-key-project\.env' | Select-String "API_KEY").ToString().Split("=")[1] }
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/admin/users" -Headers @{ "X-API-KEY" = (Get-Content '.\.env' | Select-String '^API_KEY=').ToString().Split('=', 2)[1] }
 ```
 
 ### Bash (`curl`)
@@ -182,9 +209,9 @@ curl -sS -H "X-API-KEY: $(grep '^API_KEY=' .env | cut -d= -f2)" \
   https://project-tracker.ratfish-regulus.ts.net/api/admin/users
 ```
 
-**Health Check (Public):**
+**API Status Check (Public):**
 ```bash
-curl -sS https://project-tracker.ratfish-regulus.ts.net/api/health
+curl -sS https://project-tracker.ratfish-regulus.ts.net/api/status
 ```
 
 ---
