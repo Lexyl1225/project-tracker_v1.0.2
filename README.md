@@ -116,7 +116,17 @@ To make the container publicly accessible at **`https://project-tracker.ratfish-
 > **Note:** If you leave `TS_AUTHKEY` blank, the container will still start and print an interactive login URL in `docker logs project-tracker` that you can open in your browser to authorize the `project-tracker` node once.
 
 ---
+### 4.1 Pull the image without building (Build your own image? just Skip this)
 
+```bash
+docker pull zixi1225/project-tracker:v1.2
+
+docker run -d \
+  --name project-tracker \
+  -p 8000:8000 \
+  zixi1225/project-tracker:v1.2
+
+```
 ## 5. Building & Deploying with Docker Compose
 
 ### Step 5.1 — Build and Start the Container
