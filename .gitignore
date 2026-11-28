@@ -43,3 +43,7 @@ Thumbs.db
 
 # AI Model skills required
 skills/
+
+# Docker Commands
+docker-instruction.txt
+
