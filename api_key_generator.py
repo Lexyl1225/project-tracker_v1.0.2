@@ -71,3 +71,7 @@ if __name__ == "__main__":
         ts_tail_net=ts_tailnet(),
     )
     print(f"Generated API key: {api_key}")
+    print(f"Generated Tailscale auth key: {ts_authkey()}")
+    print(f"Generated Tailscale hostname: {ts_hostname()}")
+    print(f"Generated Tailscale tailnet: {ts_tailnet()}")
+    
