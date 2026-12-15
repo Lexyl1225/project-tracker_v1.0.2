@@ -881,6 +881,21 @@ def require_api_key(
     return ""
 
 
+def require_api_key_unless_homepage_public(
+    request: Request,
+    db: Session = Depends(get_db),
+    _api_key_doc: Optional[str] = Security(API_KEY_SCHEME),
+    _session_doc: Optional[str] = Security(SESSION_TOKEN_SCHEME),
+) -> str:
+    """
+    For the read routes index.html needs: open to everyone while the public homepage is
+    visible (admin setting), otherwise the same check as require_api_key.
+    """
+    if _homepage_setting(db)["visible"]:
+        return ""
+    return require_api_key(request, db)
+
+
 async def get_json_body(request: Request) -> Any:
     try:
         return await request.json()
@@ -1882,7 +1897,10 @@ def _upsert_project(db: Session, project_id: str, project_data: Dict[str, Any]) 
 
 @app.get("/api/project_state", tags=["Projects"])
 @app.get("/api/project_state.php", include_in_schema=False)
-def get_project_state(db: Session = Depends(get_db)):
+def get_project_state(
+    db: Session = Depends(get_db),
+    _key: str = Depends(require_api_key_unless_homepage_public),
+):
     try:
         state = _load_full_state(db)
         return send_success({"data": state})
@@ -1943,7 +1961,7 @@ async def save_project_state(
 # --- Update Logs ---
 @app.get("/api/update_logs", tags=["Activity & Audit Logs"])
 @app.get("/api/update_logs.php", include_in_schema=False)
-def get_update_logs(db: Session = Depends(get_db)):
+def get_update_logs(db: Session = Depends(get_db), _key: str = Depends(require_api_key)):
     try:
         rows = (
             db.query(UpdateLog)
@@ -2017,7 +2035,7 @@ async def create_update_log(
 # --- Completed Projects ---
 @app.get("/api/completed_projects", tags=["Projects"])
 @app.get("/api/completed_projects.php", include_in_schema=False)
-def get_completed_projects(db: Session = Depends(get_db)):
+def get_completed_projects(db: Session = Depends(get_db), _key: str = Depends(require_api_key)):
     try:
         projects = db.query(Project).order_by(Project.title).all()
         completed = []
@@ -2075,7 +2093,7 @@ def get_completed_projects(db: Session = Depends(get_db)):
 # --- Delete Project ---
 @app.get("/api/delete_project", tags=["Projects"])
 @app.get("/api/delete_project.php", include_in_schema=False)
-def list_projects_for_delete(db: Session = Depends(get_db)):
+def list_projects_for_delete(db: Session = Depends(get_db), _key: str = Depends(require_api_key)):
     try:
         active_row = db.query(ActiveProject).filter(ActiveProject.singleton == 1).first()
         active_id = active_row.project_id if active_row else None
@@ -2165,6 +2183,7 @@ def get_valid_section_keys(db: Session) -> set:
 def get_manage_subitems(
     section: str = Query(default=""),
     db: Session = Depends(get_db),
+    _key: str = Depends(require_api_key),
 ):
     valid_sections = get_valid_section_keys(db)
     if section not in valid_sections:
@@ -2561,8 +2580,11 @@ def _can_manage_custom_section(user: UserAccount, row: CustomSection) -> bool:
 
 
 @app.get("/api/custom_sections", tags=["Disciplines & Custom Sections"])
-def list_custom_sections(db: Session = Depends(get_db)):
-    """List user-defined sections (public, like /api/project_state)."""
+def list_custom_sections(
+    db: Session = Depends(get_db),
+    _key: str = Depends(require_api_key_unless_homepage_public),
+):
+    """List user-defined sections (public only while the homepage is visible, like /api/project_state)."""
     rows = db.query(CustomSection).order_by(CustomSection.created_at, CustomSection.key).all()
     data = [r.to_dict() for r in rows]
     return send_success({"data": data, "sections": data})
@@ -3015,6 +3037,7 @@ def list_projects_filtered(
     search: str = Query(default=""),
     status: str = Query(default="all"),
     db: Session = Depends(get_db),
+    _key: str = Depends(require_api_key),
 ):
     state = _load_full_state(db)
     active_id = state.get("activeProjectId")
@@ -3304,6 +3327,7 @@ def get_gantt_schedule(
     id: Optional[int] = Query(default=None, description="Fetch a specific schedule by ID, including tasks (`items`) and workload `distribution`."),
     project_id: Optional[str] = Query(default=None, description="List saved schedules (newest first) for a given project ID."),
     db: Session = Depends(get_db),
+    _key: str = Depends(require_api_key),
 ):
     """Fetch Gantt schedules by `?project_id` (summary list) or `?id` (full schedule with items and distribution). Used by Gantt Studio (`/gantt_studio.html`) and Proposed vs. Actual comparison (`/gantt_chart.html`)."""
     if id is not None:
@@ -3671,7 +3695,7 @@ def get_users(
 
 
 @app.get("/users/{user_id}", tags=["System & Legacy"])
-def get_user(user_id: int, db: Session = Depends(get_db)):
+def get_user(user_id: int, db: Session = Depends(get_db), _key: str = Depends(require_api_key)):
     user = db.get(User, user_id)
     if not user:
         raise HTTPException(status_code=404, detail=f"User {user_id} not found")
@@ -3754,7 +3778,7 @@ def delete_all_users(
 
 
 @app.get("/users/{user_id}/favorites", tags=["System & Legacy"])
-def get_user_favorites(user_id: int, db: Session = Depends(get_db)):
+def get_user_favorites(user_id: int, db: Session = Depends(get_db), _key: str = Depends(require_api_key)):
     user = db.get(User, user_id)
     if not user:
         raise HTTPException(status_code=404, detail=f"User {user_id} not found")
@@ -3765,6 +3789,7 @@ def get_user_favorites(user_id: int, db: Session = Depends(get_db)):
 def get_favorites(
     user_id: Optional[int] = Query(default=None),
     db: Session = Depends(get_db),
+    _key: str = Depends(require_api_key),
 ):
     query = db.query(Favorite).order_by(Favorite.id)
     if user_id is not None:
@@ -3773,7 +3798,7 @@ def get_favorites(
 
 
 @app.get("/favorites/{favorite_id}", tags=["System & Legacy"])
-def get_favorite(favorite_id: int, db: Session = Depends(get_db)):
+def get_favorite(favorite_id: int, db: Session = Depends(get_db), _key: str = Depends(require_api_key)):
     fav = db.get(Favorite, favorite_id)
     if not fav:
         raise HTTPException(status_code=404, detail=f"Favorite {favorite_id} not found")
