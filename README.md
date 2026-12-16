@@ -237,19 +237,19 @@ The `docker-compose.yml` mounts four persistent paths so your data and Tailscale
 
 ## 9. Updating the app using compose file 
 1. Pull the latest image make sure to that your compose file image is 'zixi1225/project-tracker:latest'
-'''bash
+```bash
 # Pulls latest image from dockerhub
 sudo docker compose pull
-'''
+```
 2. Re-start tha app
-'''bash
+```bash
 sudo docker compose up -d
-'''
+```
 
 3. Check logs if working properly
-'''bash
+```bash
 sudo docker compose logs -f
-'''
+```
 
 ### Common Maintenance Commands
 
