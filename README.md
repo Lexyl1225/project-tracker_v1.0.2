@@ -235,6 +235,22 @@ The `docker-compose.yml` mounts four persistent paths so your data and Tailscale
 3. `./.env:/app/.env` — Persistent `API_KEY`.
 4. `tailscale-state:/var/lib/tailscale` — Named Docker volume storing the `project-tracker` machine key and Let's Encrypt TLS certificates for `project-tracker.ratfish-regulus.ts.net`.
 
+## 9. Updating the app using compose file 
+1. Pull the latest image make sure to that your compose file image is 'zixi1225/project-tracker:latest'
+'''bash
+# Pulls latest image from dockerhub
+sudo docker compose pull
+'''
+2. Re-start tha app
+'''bash
+sudo docker compose up -d
+'''
+
+3. Check logs if working properly
+'''bash
+sudo docker compose logs -f
+'''
+
 ### Common Maintenance Commands
 
 ```bash
