@@ -2,7 +2,7 @@ services:
   project-tracker:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile-prod
     image: project-tracker:latest
     container_name: project-tracker
     hostname: project-tracker
