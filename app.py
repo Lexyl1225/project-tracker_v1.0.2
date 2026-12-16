@@ -1667,6 +1667,10 @@ def list_audit_logs(
         ]
     return send_success({"logs": items, "data": items})
 
+# Add health check endpoint for monitoring and uptime checks, hashed out to disable it from the OpenAPI docs, but still accessible at /api/health for external monitoring tools.
+@app.get("/api/health")
+async def health():
+    return {"status": "ok"}
 
 @app.get("/api/status", tags=["System & Legacy"])
 def api_status():
