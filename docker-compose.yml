@@ -2,6 +2,7 @@ services:
   project-tracker:
     build:
       context: .
+      # Change to Dockerfile-prod for production deployment with Tailscale Funnel support
       dockerfile: Dockerfile-prod
     image: project-tracker:latest
     container_name: project-tracker
@@ -17,7 +18,7 @@ services:
       - TS_AUTHKEY=${TS_AUTHKEY:-}
       - TS_EXTRA_ARGS=${TS_EXTRA_ARGS:-}
     ports:
-      - "8000:8000"
+      - "8002:8000"
     volumes:
       # Persist SQLite database (instance/rest_api.db)
       - ./instance:/app/instance
